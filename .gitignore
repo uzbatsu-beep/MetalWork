@@ -1,0 +1,13 @@
+# Dependencies (installed by npm ci / npm install)
+node_modules/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Logs and OS/editor noise
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
