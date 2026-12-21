@@ -342,7 +342,7 @@ for (const pid of [1, 2, 3, 4]) {
   t(`a11y part${pid}: no duplicate ids`, dup.length === 0, dup.join(","));
 }
 
-// print v2: beforeprint/afterprint + cheat sheet + checklist + exam blank + shop mode
+// print v2: beforeprint/afterprint + cheat sheet + checklist + exam blank
 {
   document.querySelectorAll("details.hint").forEach(d => d.open = false);
   window.dispatchEvent(new window.Event("beforeprint"));
@@ -369,13 +369,6 @@ for (const pid of [1, 2, 3, 4]) {
   document.querySelector('[data-pm="exam"]').dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   t("print v2 exam blank hides answers", document.querySelector("#printSheet").textContent.includes("Бланк аттестации") && document.querySelectorAll("#printSheet .ps-ans").length >= 6);
   window.dispatchEvent(new window.Event("afterprint"));
-
-  // Shop mode toggle + persistence
-  const shopBtn = document.querySelector("#shopBtn");
-  shopBtn.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  t("shop mode activates & persists", document.body.classList.contains("shop-mode") && shopBtn.getAttribute("aria-pressed") === "true" && window.localStorage.getItem("mr-shop") === "1");
-  shopBtn.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  t("shop mode toggles off", !document.body.classList.contains("shop-mode") && window.localStorage.getItem("mr-shop") === "0");
 }
 
 console.log("jsdom errors:", errors.slice(0, 5));

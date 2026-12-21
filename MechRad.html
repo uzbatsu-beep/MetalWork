@@ -35,13 +35,6 @@ body.light svg text[fill="#0a0d12"]{fill:#fff}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--body);font:400 15px/1.65 var(--txt);-webkit-font-smoothing:antialiased;overflow-x:clip}
-body.shop-mode{font-size:17px;--line:rgba(150,160,178,.28);--line2:rgba(150,160,178,.56)}
-body.light.shop-mode{--line:rgba(26,32,44,.26);--line2:rgba(26,32,44,.52)}
-body.shop-mode .aurora,body.shop-mode .grain{display:none!important}
-body.shop-mode .ptab,body.shop-mode .hbtn,body.shop-mode .mini-btn,body.shop-mode .tab{min-height:42px;padding-top:9px;padding-bottom:9px}
-body.shop-mode .cbox{width:24px;height:24px;font-size:13px}
-body.shop-mode .field label,body.shop-mode .w-out .l,body.shop-mode .w-note,body.shop-mode .sm-snip{font-size:12px}
-.hbtn.on{border-color:var(--acc);color:var(--acc);background:var(--soft)}
 ::selection{background:var(--acc);color:#0a0d12}
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-track{background:var(--s1)}
@@ -420,7 +413,7 @@ body.print-sheet #printSheet{display:block!important;padding:0;color:#111}
 </style>
 </head>
 <body data-part="1">
-<script>try{var t=localStorage.getItem("mr-theme");if(t==="light"||(t!=="dark"&&window.matchMedia("(prefers-color-scheme: light)").matches))document.body.classList.add("light");if(localStorage.getItem("mr-shop")==="1")document.body.classList.add("shop-mode");}catch(e){}</script>
+<script>try{var t=localStorage.getItem("mr-theme");if(t==="light"||(t!=="dark"&&window.matchMedia("(prefers-color-scheme: light)").matches))document.body.classList.add("light");}catch(e){}</script>
 <div class="bg"><div class="bg-grid"></div><div class="aurora a1"></div><div class="aurora a2"></div><div class="grain"></div></div>
 <a class="skip-link" href="#main">Перейти к содержанию</a>
 <header>
@@ -431,7 +424,6 @@ body.print-sheet #printSheet{display:block!important;padding:0;color:#111}
   <nav class="parts" id="partTabs" aria-label="Части пособия"></nav>
   <div class="top-actions">
     <button class="hbtn" id="searchBtn" title="Глобальный поиск (Ctrl+K)">⌕ <span>Поиск</span></button>
-    <button class="hbtn" id="shopBtn" title="Цеховой режим: крупный шрифт, высокий контраст, без анимаций" aria-pressed="false">⚙ <span>Цех</span></button>
     <button class="hbtn" id="themeBtn" title="Переключить тему" aria-pressed="false">☀<span>Светлая</span></button>
     <button class="hbtn" id="tocBtn" aria-expanded="false" aria-controls="sidebar">☰ <span>Оглавление</span></button>
     <button class="hbtn" id="printBtn" title="Выбор шаблона печати / PDF">⎙ <span>Печать / PDF</span></button>
@@ -2812,7 +2804,7 @@ $("#brandLink").addEventListener("click",e=>{e.preventDefault();go(1,null);});
 $("#tocBtn").addEventListener("click",()=>setToc(!document.body.classList.contains("toc-open")));
 $("#scrim").addEventListener("click",()=>setToc(false));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")setToc(false);});
-/* ---------- печать v2 и цеховой режим ---------- */
+/* ---------- печать v2 ---------- */
 const pmModal=$("#printModal"),pmSheet=$("#printSheet");
 let pmReturnFocus=null,pmClosedDetails=[];
 function pmOpen(){pmReturnFocus=document.activeElement;pmModal.hidden=false;const first=pmModal.querySelector(".pm-opt");if(first)first.focus();}
@@ -2872,11 +2864,6 @@ window.addEventListener("afterprint",()=>{
 pmClosedDetails.forEach(d=>d.open=false);pmClosedDetails=[];
 if(document.body.classList.contains("print-sheet")){document.body.classList.remove("print-sheet");pmSheet.innerHTML="";}
 });
-const shopBtn=$("#shopBtn");
-function applyShop(on){document.body.classList.toggle("shop-mode",on);shopBtn.classList.toggle("on",on);shopBtn.setAttribute("aria-pressed",String(on));}
-let savedShop=false;try{savedShop=localStorage.getItem("mr-shop")==="1";}catch(e){}
-applyShop(savedShop);
-shopBtn.addEventListener("click",()=>{const on=!document.body.classList.contains("shop-mode");applyShop(on);try{localStorage.setItem("mr-shop",on?"1":"0");}catch(e){}});
 const themeBtn=$("#themeBtn");
 function applyTheme(light){document.body.classList.toggle("light",light);themeBtn.firstChild.textContent=light?"☾":"☀";const sp=themeBtn.querySelector("span");if(sp)sp.textContent=light?"Тёмная":"Светлая";themeBtn.setAttribute("aria-pressed",String(light));}
 let savedTheme=null;try{savedTheme=localStorage.getItem("mr-theme");}catch(e){}
