@@ -112,9 +112,14 @@ for (const pid of [2, 3, 4, 1]) {
   t("leaktest GOST 24,0", (document.querySelector("#lkGo")?.textContent || "").includes("24,0"), document.querySelector("#lkGo")?.textContent);
   t("leaktest EN 20,8", (document.querySelector("#lkEn")?.textContent || "").includes("20,8"), document.querySelector("#lkEn")?.textContent);
   t("leaktest converter shows 2,40 МПа", (document.querySelector("#lkConv")?.textContent || "").includes("2,40 МПа"), document.querySelector("#lkConv")?.textContent);
-  t("leaktest default cooling -0,34", (document.querySelector("#lkTemp")?.textContent || "").includes("-0,34"), document.querySelector("#lkTemp")?.textContent);
+  t("leaktest water has no gas correction", document.querySelector("#lkTemp")?.textContent === "—" && document.querySelector("#lkB")?.textContent.includes("не оценивается"));
+  setv("#lkMed","air");
+  t("leaktest air cooling -0,34", (document.querySelector("#lkTemp")?.textContent || "").includes("-0,34"), document.querySelector("#lkTemp")?.textContent);
   setv("#lkDrop", "0.8");
   t("leaktest high fact drop warns real leak -> m13", (document.querySelector("#lkB")?.textContent || "").includes("реальная течь") && !!document.querySelector('#lkB a[href="#p4-m13"]'), document.querySelector("#lkB")?.textContent);
+  setv("#lkMed","water");
+  t("leaktest water after air clears gas correction and assessment", document.querySelector("#lkTemp")?.textContent === "—" && !document.querySelector("#lkB .b-bad") && document.querySelector("#lkB")?.textContent.includes("не оценивается"));
+  setv("#lkMed","air");
   setv("#lkDrop", "0");
   setv("#lkT1", "20"); setv("#lkT2", "24");
   t("leaktest heating warns masking", (document.querySelector("#lkB")?.textContent || "").includes("маскировать"), document.querySelector("#lkB")?.textContent);
@@ -188,6 +193,13 @@ for (const pid of [2, 3, 4, 1]) {
   t("cpk two-sided width 1,67 / 1,00", (document.querySelector("#cpCp")?.textContent || "").includes("1,67") && (document.querySelector("#cpCpk")?.textContent || "").includes("1,00"), document.querySelector("#cpCp")?.textContent + "/" + document.querySelector("#cpCpk")?.textContent);
   cpMode.value = "one"; cpMode.dispatchEvent(new window.Event("change", { bubbles: true }));
   t("casecalc defaults 22 / 24,0", (document.querySelector("#csNp")?.textContent || "").includes("22") && (document.querySelector("#csGo")?.textContent || "").includes("24,0") && (document.querySelector("#csB")?.textContent || "").includes("кейс 500/12"), document.querySelector("#csNp")?.textContent + "/" + document.querySelector("#csB")?.textContent);
+  setv("#csN","11.6");
+  t("casecalc fractional sections do not confirm integer case", document.querySelector("#csN").validity.stepMismatch && ["csJ","csNp","csGo","csEn","csRpm"].every(id=>document.querySelector("#"+id).textContent==="—") && !document.querySelector("#csB .b-good"));
+  setv("#csN","11");
+  t("casecalc eleven sections give 20 nipples", document.querySelector("#csNp").textContent.includes("20"));
+  setv("#csN","12");
+  t("casecalc valid twelve restores result", document.querySelector("#csNp").textContent.includes("22") && !!document.querySelector("#csB .b-good"));
+
   const gl = document.querySelector("#glQ");
   gl.value = "dot-peen"; gl.dispatchEvent(new window.Event("input", { bubbles: true }));
   await new Promise(r => setTimeout(r, 50));
@@ -207,6 +219,19 @@ for (const pid of [2, 3, 4, 1]) {
   t("checklist checkbox not display:none (K-11)", window.getComputedStyle(firstCheck).display !== "none");
   firstCheck.checked = true; firstCheck.dispatchEvent(new window.Event("change", { bubbles: true }));
   t("checklist counts", (document.querySelector("#ckCnt")?.textContent || "").includes("1 из"));
+  const completeChecklist = () => document.querySelectorAll("input[data-ck]").forEach(i=>{i.checked=true;i.dispatchEvent(new window.Event("change",{bubbles:true}));});
+  completeChecklist();
+  t("checklist complete on original header", !!document.querySelector("#ckDone .co-good"));
+  setv("#ckLine","Gi-Zeta");
+  t("checklist new line resets count and verdict", document.querySelector("#ckCnt").textContent.includes("0 из") && !document.querySelector("#ckDone .co-good"));
+  completeChecklist();
+  setv("#ckSize","500/10");
+  t("checklist new size resets count and verdict", document.querySelector("#ckCnt").textContent.includes("0 из") && !document.querySelector("#ckDone .co-good"));
+  completeChecklist();
+  await clickPart(1); await clickPart(4);
+  t("checklist same header retains complete state", !!document.querySelector("#ckDone .co-good") && JSON.parse(window.localStorage.getItem("mr-check")).size==="500/10");
+  setv("#ckLine","Savelli");setv("#ckSize","500/12");
+
   t("monitor default runout", (document.querySelector("#mnVal")?.textContent || "").includes("0,05"), document.querySelector("#mnVal")?.textContent);
   setv("#mnNum", "0.25");
   t("monitor numeric input syncs to STOP", (document.querySelector("#mnZone")?.textContent || "").includes("ОСТАНОВКА"));
