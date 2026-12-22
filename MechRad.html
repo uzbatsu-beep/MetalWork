@@ -279,8 +279,8 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .cbox{flex-shrink:0;width:19px;height:19px;border:1.5px solid var(--line2);border-radius:6px;display:grid;place-items:center;font:700 11px var(--txt);color:transparent;transition:.18s;margin-top:1px}
 .check-item input:checked + .cbox{background:linear-gradient(120deg,var(--acc),var(--acc2));border-color:transparent;color:#0a0d12}
 .check-item input:checked ~ .ctext{color:var(--dim);text-decoration:line-through;text-decoration-color:var(--line2)}
-.check-progress{display:flex;align-items:center;gap:14px;margin-bottom:16px}
-.check-progress .bar{flex:1;height:8px;background:var(--s3);border-radius:5px;overflow:hidden}
+.check-progress{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:16px}
+.check-progress .bar{flex:1 1 80px;min-width:0;height:8px;background:var(--s3);border-radius:5px;overflow:hidden}
 .check-progress .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .3s;border-radius:5px}
 .check-progress .cnt{font:700 12px var(--mono);color:var(--acc);white-space:nowrap}
 .zonebar{position:relative;display:flex;height:26px;border-radius:8px;overflow:visible;margin:18px 0 6px;border:1px solid var(--line)}
@@ -2278,6 +2278,14 @@ const av=(k,d)=>escapeAttr(sv(k,d));
 const field=(label,unit,attrs)=>`<div class="field"><label>${label}${unit?` <span class="unit">· ${unit}</span>`:""}</label><input ${attrs}></div>`;
 const out=(id,label,unit)=>`<div class="w-out"><div class="l">${label}</div><div class="v" id="${id}">—<small> ${unit||""}</small></div></div>`;
 const setOut=(root,id,val,unit)=>{const e=$("#"+id,root);if(e)e.innerHTML=val+(unit?`<small> ${unit}</small>`:"");};
+// A checklist belongs to one specific line and type size. Legacy arrays
+// have no context, so cannot establish a confirmed launch for any header.
+function readChecklist(line,size){
+  try{const p=JSON.parse(localStorage.getItem("mr-check")||"null");
+    if(p&&p.line===line&&p.size===size&&Array.isArray(p.checked))return p.checked;
+  }catch(e){}
+  return [];
+}
 const WIDGETS={
 stackup(root){
 root.innerHTML=`<div class="w-actions" style="margin:0 0 12px"><span style="font:700 10px var(--mono);text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);align-self:center">Пресет N:</span>${[6,8,10,12,14].map(n=>`<button type="button" class="mini-btn" data-stn="${n}">${n} секц.</button>`).join("")}</div>
@@ -2347,14 +2355,15 @@ root.innerHTML=`<div class="w-grid">${field("Макс. рабочее давле
 <div class="field"><label>Среда стенда</label><select id="lkMed"><option value="water" ${sv("lkMed","water")==="water"?"selected":""}>Вода (гидроиспытание)</option><option value="air" ${sv("lkMed","water")==="air"?"selected":""}>Воздух (пневмо / ванна)</option></select></div>
 ${field("Температура в начале T1","°C",`type="number" id="lkT1" step="1" min="-50" max="120" value="${av("lkT1",24)}"`)}${field("Температура в конце T2","°C",`type="number" id="lkT2" step="1" min="-50" max="120" value="${av("lkT2",20)}"`)}${field("Факт. падение на манометре Δp","бар",`type="number" id="lkDrop" step="0.05" min="0" max="10" value="${av("lkDrop",0)}"`)}</div>
 <div class="w-outs" aria-live="polite">${out("lkGo","Pисп по ГОСТ ≥1,5×","бар")}${out("lkEn","Pисп по EN 442 ≥1,3×","бар")}${out("lkTemp","Температурное Δp (газ)","бар")}${out("lkConv","Конвертер Pисп ГОСТ","")}<div class="w-out"><div class="l">Оценка режима и ΔT</div><div style="margin-top:7px" id="lkB">—</div></div></div>
-<div class="w-note">ГОСТ 31311-2022: ≥1,5×Pраб и ≥0,6 МПа; EN 442-1: ≥1,3× и ≥520 кПа. Температурная поправка Δp ≈ (Pисп+1,013)·(T2−T1)/(273,15+T1): охлаждение газа (T2 &lt; T1) даёт ложное падение, а нагрев (T2 &gt; T1) маскирует реальную течь. Введите фактическое падение по манометру, чтобы сравнить его с поправкой ΔT.</div>`;
+<div class="w-note">ГОСТ 31311-2022: ≥1,5×Pраб и ≥0,6 МПа; EN 442-1: ≥1,3× и ≥520 кПа. Только для газа в модели постоянного объёма: температурная поправка Δp ≈ (Pисп+1,013)·(T2−T1)/(273,15+T1): охлаждение газа (T2 &lt; T1) даёт ложное падение, а нагрев (T2 &gt; T1) маскирует реальную течь. Для воздуха введите фактическое падение по манометру, чтобы сравнить его с поправкой ΔT. Для воды расчёт по закону идеального газа неприменим; без данных о стенде, упругости и заполнении температурное влияние и герметичность здесь количественно не оцениваются.</div>`;
 const calc=()=>{const P=parseFloat($("#lkP",root).value),med=$("#lkMed",root).value,T1=parseFloat($("#lkT1",root).value),T2=parseFloat($("#lkT2",root).value),drop=parseFloat($("#lkDrop",root).value);Object.assign(WS,{lkP:P,lkMed:med,lkT1:T1,lkT2:T2,lkDrop:drop});
 if(!(P>0&&isFinite(T1)&&isFinite(T2)&&isFinite(drop)&&drop>=0&&T1>=-50&&T1<=120&&T2>=-50&&T2<=120)){$("#lkB",root).innerHTML=`<span class="badge b-warn">проверьте ввод: P &gt; 0, T от −50 до +120 °C, Δp ≥ 0</span>`;["lkGo","lkEn","lkTemp","lkConv"].forEach(id=>setOut(root,id,"—"));return;}
 const go=Math.max(1.5*P,6),en=Math.max(1.3*P,5.2),dp=(go+1.013)*(T2-T1)/(273.15+T1);
-setOut(root,"lkGo",fmt(go,1),"бар");setOut(root,"lkEn",fmt(en,1),"бар");setOut(root,"lkTemp",(dp>0?"+":"")+fmt(dp,2),"бар");
+setOut(root,"lkGo",fmt(go,1),"бар");setOut(root,"lkEn",fmt(en,1),"бар");setOut(root,"lkTemp",med==="air"?(dp>0?"+":"")+fmt(dp,2):"—",med==="air"?"бар":"");
 setOut(root,"lkConv",`${fmt(go/10,2)} МПа · ${fmt(go*100,0)} кПа · ${fmt(go*1.0197,1)} кгс/см²`,"");
 let b,extra="";
-if(drop>0){
+if(med==="water"){b=["b-info","гидроиспытание: температурная поправка газа неприменима · результат герметичности по данной модели не оценивается"];if(drop>0)extra=` <div style="margin-top:6px;font-size:12px">${xref(4,"m13","→ Локализовать течь (модуль 13)")}</div>`;}
+else if(drop>0){
 const coolAllow=T2<T1?Math.abs(dp):0;
 if(drop>coolAllow+0.02){b=["b-bad",`падение ${fmt(drop,2)} бар превышает поправку ΔT · вероятна реальная течь`];extra=` <div style="margin-top:6px;font-size:12px">${xref(4,"m13","→ Локализовать течь (модуль 13)")}</div>`;}
 else{b=["b-warn",`падение ${fmt(drop,2)} бар укладывается в охлаждение газа · проверьте заполнение и повторите`];}
@@ -2394,8 +2403,8 @@ root.innerHTML=`<div class="w-grid">${field("Секций N","шт",`type="numbe
 <div class="w-outs" aria-live="polite">${out("csJ","Стыков в ряду","шт")}${out("csNp","Ниппелей и прокладок","шт")}${out("csGo","Pисп по ГОСТ","бар")}${out("csEn","Pисп по EN 442","бар")}${out("csRpm","Обороты метчика G1″","об/мин")}<div class="w-out"><div class="l">Вердикт кейса</div><div style="margin-top:7px" id="csB">—</div></div></div>
 <div class="w-note">Сквозной расчёт модуля 16: комплект 2×(N−1), давление по двум нормам справочника R2 и обороты нарезки G1″ по скорости резания. Значения кейса (12 секций, 16 бар) — учебные входные данные примера, а не паспорт изделия.</div>`;
 const calc=()=>{const N=parseFloat($("#csN",root).value),P=parseFloat($("#csP",root).value),vc=parseFloat($("#csVc",root).value);Object.assign(WS,{csN:N,csP:P,csVc:vc});
-if(!(N>=2&&P>0&&vc>0)){$("#csB",root).innerHTML=`<span class="badge b-warn">проверьте ввод кейса</span>`;["csJ","csNp","csGo","csEn","csRpm"].forEach(id=>setOut(root,id,"—"));return;}
-const n=Math.round(N),go=Math.max(1.5*P,6),en=Math.max(1.3*P,5.2),rpm=1000*vc/(Math.PI*33.249);
+if(!(Number.isInteger(N)&&N>=2&&P>0&&vc>0&&$$("input",root).every(i=>i.validity.valid))){$("#csB",root).innerHTML=`<span class="badge b-warn">проверьте ввод кейса: N — целое число 2–40; давление и скорость — в пределах и с шагом полей</span>`;["csJ","csNp","csGo","csEn","csRpm"].forEach(id=>setOut(root,id,"—"));return;}
+const n=N,go=Math.max(1.5*P,6),en=Math.max(1.3*P,5.2),rpm=1000*vc/(Math.PI*33.249);
 setOut(root,"csJ",fmt(n-1,0),"шт");setOut(root,"csNp",fmt(2*(n-1),0),"шт");setOut(root,"csGo",fmt(go,1),"бар");setOut(root,"csEn",fmt(en,1),"бар");setOut(root,"csRpm",fmt(rpm,0),"об/мин");
 const isCase=n===12&&P===16;
 $("#csB",root).innerHTML=isCase?`<span class="badge b-good">кейс 500/12 подтверждён: 22 ниппеля, 24 бар по ГОСТ</span>`:`<span class="badge b-info">ваш вариант посчитан · режим подтверждает ТУ изделия</span>`;};
@@ -2505,8 +2514,7 @@ g+=L(70,200,668,200);
 $("#cpChart",root).innerHTML=S(720,232,g);};
 $$("input",root).forEach(i=>i.addEventListener("input",calc));calc();},
 checklist(root){
-let saved=[];try{const parsed=JSON.parse(localStorage.getItem("mr-check")||"[]");saved=Array.isArray(parsed)?parsed:[];}catch(e){}
-const checked=new Set(saved);
+const checked=new Set(readChecklist(sv("ckLine","Savelli"),sv("ckSize","500/12")));
 let inner=`<div class="w-grid" style="margin-bottom:14px">
 <div class="field"><label>Линия</label><select id="ckLine"><option value="Savelli" ${sv("ckLine","Savelli")==="Savelli"?"selected":""}>Savelli</option><option value="Gi-Zeta" ${sv("ckLine","Savelli")==="Gi-Zeta"?"selected":""}>Gi-Zeta</option></select></div>
 ${field("Типоразмер","",`type="text" id="ckSize" maxlength="16" value="${av("ckSize","500/12")}"`)}
@@ -2516,14 +2524,20 @@ let idx=0;const total=CHECKLIST.reduce((s,g)=>s+g[1].length,0);
 CHECKLIST.forEach(([gname,items])=>{inner+=`<div class="check-group"><h4>${gname}</h4>`;
 items.forEach(txt=>{const id="ck"+idx;inner+=`<label class="check-item"><input type="checkbox" data-ck="${id}" ${checked.has(id)?"checked":""}><span class="cbox">✓</span><span class="ctext">${txt}</span></label>`;idx++;});
 inner+="</div>";});
-inner+=`</div><div id="ckDone" style="margin-top:14px"></div><div class="w-note">Перечень учебный; рабочий чек-лист берут из утверждённой инструкции участка и паспорта линии. Отметки и шапка сохраняются в этом браузере.</div>`;
+inner+=`</div><div id="ckDone" style="margin-top:14px"></div><div class="w-note">Перечень учебный; рабочий чек-лист берут из утверждённой инструкции участка и паспорта линии. Отметки и шапка сохраняются в этом браузере. При смене линии или типоразмера все отметки сбрасываются; прежние отметки без привязки к шапке не переносятся.</div>`;
 root.innerHTML=inner;
-const syncHead=()=>{WS.ckLine=$("#ckLine",root).value;WS.ckSize=$("#ckSize",root).value;WS.ckOper=$("#ckOper",root).value;};
-["#ckLine","#ckSize","#ckOper"].forEach(s=>$(s,root).addEventListener("input",syncHead));
+const syncHead=()=>{
+const line=$("#ckLine",root).value,size=$("#ckSize",root).value;
+const changed=line!==sv("ckLine","Savelli")||size!==sv("ckSize","500/12");
+WS.ckLine=line;WS.ckSize=size;WS.ckOper=$("#ckOper",root).value;
+if(changed){$$("input[data-ck]",root).forEach(i=>i.checked=false);upd();}
+flushWS();
+};
 const upd=()=>{const n=$$("input[data-ck]",root).filter(i=>i.checked).length;
 $("#ckCnt",root).textContent=`Выполнено ${n} из ${total}`;$("#ckBar",root).style.width=(n/total*100)+"%";
 $("#ckDone",root).innerHTML=n===total?`<div class="callout co-good"><div class="ic">✓</div><div><b class="tt">Запуск подтверждён</b>Все пункты выполнены. Зафиксируйте запуск в журнале: время, линия ${escapeAttr($("#ckLine",root).value)}, типоразмер ${escapeAttr($("#ckSize",root).value||"—")}, исполнитель, результат пробного прибора.</div></div>`:"";
-try{localStorage.setItem("mr-check",JSON.stringify($$("input[data-ck]",root).filter(i=>i.checked).map(i=>i.dataset.ck)));}catch(e){}};
+try{localStorage.setItem("mr-check",JSON.stringify({line:$("#ckLine",root).value,size:$("#ckSize",root).value,checked:$$("input[data-ck]",root).filter(i=>i.checked).map(i=>i.dataset.ck)}));}catch(e){}};
+["#ckLine","#ckSize","#ckOper"].forEach(s=>["input","change"].forEach(event=>$(s,root).addEventListener(event,syncHead)));
 $$("input[data-ck]",root).forEach(i=>i.addEventListener("change",upd));
 $("#ckReset",root).addEventListener("click",()=>{$$("input[data-ck]",root).forEach(i=>i.checked=false);upd();});
 $("#ckPrint",root).addEventListener("click",()=>{syncHead();runPrint("checklist");});
@@ -2825,8 +2839,7 @@ if(r1Tb){h+=`<div class="ps-sec"><h2>Справочник R1 · Сводные �
 h+=`<div class="ps-sec"><h2>Справочник R2 · Ключевые формулы</h2><div class="ps-grid">${r2Frms.map(f=>`<div class="ps-box"><h3>${f.lines.join(" · ")}</h3><div>${f.ex||""}</div></div>`).join("")}</div></div>`;
 return h;}
 function buildChecklistSheet(){
-let saved=[];try{const p=JSON.parse(localStorage.getItem("mr-check")||"[]");saved=Array.isArray(p)?p:[];}catch(e){}
-const set=new Set(saved);let idx=0;
+const set=new Set(readChecklist(sv("ckLine","Savelli"),sv("ckSize","500/12")));let idx=0;
 const line=escapeAttr(sv("ckLine","Savelli")),size=escapeAttr(sv("ckSize","500/12")),oper=escapeAttr(sv("ckOper",""));
 let h=`<div class="ps-head"><h1>Mech·Rad · Протокол запуска линии</h1><div class="ps-meta">Линия: ${line} · Типоразмер: ${size} · Дата: <span class="ps-fill"></span> · Смена: <span class="ps-fill" style="min-width:44px"></span> · Исполнитель: ${oper||`<span class="ps-fill" style="min-width:130px"></span>`}</div></div>`;
 CHECKLIST.forEach(([gname,items])=>{
