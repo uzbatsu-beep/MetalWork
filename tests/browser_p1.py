@@ -16,7 +16,9 @@ with sync_playwright() as p:
         page.locator("#ckCnt").wait_for()
         def all_checked():
             for checkbox in page.locator('input[data-ck]').all():
-                checkbox.check()
+                checkbox.focus()
+                if not checkbox.is_checked():
+                    page.keyboard.press("Space")
             assert "15 из 15" in page.locator("#ckCnt").inner_text()
             assert page.locator("#ckDone .co-good").count() == 1
         all_checked()
