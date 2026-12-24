@@ -188,5 +188,22 @@ t("plan current glossary 53", planCurrent.includes("из 53"));
 t("plan current catalog limit 24", planCurrent.includes("Каталог дефектов (24)"));
 t("plan no stale catalog counts", !/14 дефект|14\/14|из 35|Каталог дефектов \(14\)|19 дефект|19\/19|из 55|Каталог дефектов \(19\)/.test(planCurrent));
 
+
+// ILL-04. Те же функции, которые вызывают рисунки и виджеты пособия.
+{
+  const start = main.indexOf("const ILL=(()=>{");
+  const end = main.indexOf("const FIGS={", start);
+  const ill = vm.runInNewContext(main.slice(start, end) + "\nILL");
+  const first = ill.stage(), second = ill.stage();
+  const ids = s => [...s.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
+  const check = (condition, message) => t(message, condition);
+  check(!/NaN|undefined|Infinity/.test(first) && first.includes('role="img"'), "ILL-04 · роль и конечные координаты");
+  check(ids(first).length > 0 && ids(first).every(id => !ids(second).includes(id)), "ILL-04 · независимые SVG для урока и печати");
+
+  const contacts = [...first.matchAll(/data-contact="([^"]+)"/g)].map(m => m[1]).sort();
+  check(contacts.join() === "A1,A2,A3,B1,B2,C1", "MW07 · шесть опор без зажима");
+  check(first.includes("A2") && first.includes(">F<"), "MW07 · контроль и усилие зажима");
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
