@@ -396,6 +396,46 @@ for (const pid of [1, 2, 3, 4]) {
   window.dispatchEvent(new window.Event("afterprint"));
 }
 
+// ILL-05.2. Навигация, остановка таймера и печать не сбрасывают выбранный кадр.
+for (const [part,figs] of [[2,[9]],[3,[11,12]]]) {
+  await clickPart(part);
+  for (const n of figs) {
+    const frame = document.querySelector('#main .iProcess[data-fig="' + n + '"]');
+    const btn = name => frame.querySelector('[data-scene="' + name + '"]');
+    const steps = frame.querySelectorAll("[data-event]");
+    const at = i => +frame.dataset.index === i && steps[i].getAttribute("aria-pressed") === "true";
+    t("FIG " + n + " · старт вручную", at(0) && btn("back").getAttribute("aria-disabled") === "true");
+    btn("forward").focus();
+    btn("forward").click();
+    t("FIG " + n + " · шаг и фокус", at(1) && document.activeElement === btn("forward"));
+    if (n === 9) {
+      frame.querySelector('[data-hand="1"]').click();
+      t("MW09 · смена торца без сдвига кадра", at(1) && frame.querySelector(".iArt").textContent.includes("Справа · LH") &&
+        frame.querySelector(".iArt").textContent.includes("Против часовой") && frame.querySelector(".iArt").textContent.includes("влево"));
+      frame.querySelector('[data-hand="0"]').click();
+    }
+    steps[steps.length-1].click();
+    t("FIG " + n + " · конец", at(steps.length-1) && btn("forward").getAttribute("aria-disabled") === "true");
+    btn("play").click();
+    t("FIG " + n + " · повтор", at(0) && btn("play").textContent.includes("Пауза"));
+    btn("play").click();
+    steps[2].click();
+    btn("back").click();
+    t("FIG " + n + " · шаг назад", at(1) && btn("play").textContent.includes("Пуск"));
+    btn("restart").click();
+    t("FIG " + n + " · сброс", at(0));
+    steps[2].click();
+    btn("play").click();
+    window.dispatchEvent(new window.Event("beforeprint"));
+    t("FIG " + n + " · печатные кадры", frame.querySelectorAll(".iPrint .iSheet").length === 6 &&
+      !!frame.querySelector(".iPrint table") && btn("play").textContent.includes("Пуск"));
+    window.dispatchEvent(new window.Event("afterprint"));
+    t("FIG " + n + " · возврат", at(2) && !frame.querySelector(".iPrint svg"));
+  }
+}
+await clickPart(2);
+t("ILL-05.2 · возврат в модуль", document.querySelector("#main .iProcess").dataset.index === "2");
+
 console.log("jsdom errors:", errors.slice(0, 5));
 t("no jsdom errors", errors.length === 0, errors[0] || "");
 console.log(`\n${pass} passed, ${fail} failed`);

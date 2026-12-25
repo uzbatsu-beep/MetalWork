@@ -203,6 +203,31 @@ t("plan no stale catalog counts", !/14 дефект|14\/14|из 35|Катало�
   const contacts = [...first.matchAll(/data-contact="([^"]+)"/g)].map(m => m[1]).sort();
   check(contacts.join() === "A1,A2,A3,B1,B2,C1", "MW07 · шесть опор без зажима");
   check(first.includes("A2") && first.includes(">F<"), "MW07 · контроль и усилие зажима");
+
+  // ILL-05.2. Все кадры проверяются теми же функциями, что и при перелистывании.
+  for (const [n,count] of [[9,5],[11,6],[12,6]]) {
+    const prints = ill.printScene(n);
+    const frames = Array.from({length:count}, (_,i) => ill.sceneFrame(n,i));
+    const together = frames.join("") + prints;
+    check(frames.every(s => (s.match(/role="img"/g)||[]).length === 2) &&
+      !/NaN|undefined|Infinity/.test(together), "FIG " + n + " · две проекции в каждом кадре");
+    check(new Set(ids(together)).size === ids(together).length, "FIG " + n + " · независимые заливки");
+    check((prints.match(/class="iSheet"/g)||[]).length === 6 && prints.includes("<table>") &&
+      !prints.includes("<button"), "FIG " + n + " · печать без управления");
+  }
+  check(ill.sceneRow(9,4).join("/") === "360°/2,309/0,25/554,16", "MW09 · ход за 0,25 с");
+  check(ill.sceneRow(9,2)[1] === "1,1545", "MW09 · половина шага");
+  for (let i=0; i<=5; i++) {
+    const frame = ill.sceneFrame(11,i);
+    check((frame.match(/data-gasket="1"/g)||[]).length === 1 &&
+      frame.includes('data-angle="' + Math.max(0,i-1)*90 + '"'), "MW11 · одна прокладка и угол ключа, кадр " + (i+1));
+  }
+  check(ill.sceneRow(11,3).join("/") === "180°/1,1545/1,1545/2,309" &&
+    ill.sceneRow(11,5).join("/") === "360°/2,309/2,309/4,618", "MW11 · встречные ходы складываются");
+  check(ill.sceneRow(12,1).join("/") === "45,5/45,5/45,5/45,5" &&
+    ill.sceneRow(12,2).join("/") === "37/37/37/45,5", "MW12 · первое расхождение на втором шаге");
+  check(ill.joint(4,1).diff === 3 && ill.sceneFrame(12,4).includes("Опасный перекос"), "MW12 · порог M9");
+  check(ill.joint(6,5).gapTop === 4 && !ill.joint(6,6).over && ill.joint(7,6).over, "M9 · предел зазора и перетяг");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

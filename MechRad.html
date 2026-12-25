@@ -515,6 +515,59 @@ body.light .figwrap.iNew{--page:#f1f3f1;--s1:#fff;--s2:#f6f7f5;--s3:#e8eeed;--in
  .iNew .iPrint th,.iNew .iPrint td,.iNew .iPrint caption{padding:4px}
  body .figwrap.iNew,body.light .figwrap.iNew{--page:#f1f3f1;--s1:#fff;--s2:#f6f7f5;--s3:#e8eeed;--ink:#1a1d24;--body:#39404d;--dim:#53616c;--line:#cad4d5;--grid:#edf1f0;--edge:#4d6270;--accent:#07685e;--wash:#e0f1eb;--info:#0b60af;--cyan:#006789;--warn:#905000;--bad:#b92938;--ok:#0e7044;--violet:#6e3bc2;--al:#d6e4ea;--backMetal:#ecf3f5;--highMetal:#f3f8fa;--lowMetal:#b5cbd6;--hole:#233645;--liquid:#ffe5bd;--glow:#ffd085;--air:#f2f9fd;--accentFG:white;--guide:#536575;--shadow:0 3px 14px #18323e05;color-scheme:light}
 }
+/* ILL-05.2 · Два связанных вида на одном шаге. */
+.iFrame.iNew.iProcess .iArt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;gap:6px;align-items:center}
+.iProcess .iPane{border:1px solid var(--line);border-radius:8px;min-width:0;background:var(--s1)}
+.iProcess .iPane svg.ill{margin:auto}
+.iProcess .iLive{gap:7px}
+.iProcess .seg{margin:0}
+.iProcess .playerTop{padding:1px 4px;color:var(--dim)}
+.iProcess [data-current]{color:var(--accent);font-size:1rem}
+.iProcess .iMetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:4px}
+.iProcess .iMetrics span{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;color:var(--body);font-size:.91rem;padding:6px 10px;background:var(--s2);border-radius:5px}
+.iProcess .iMetrics b{margin-left:4px;color:var(--ink);font-size:1.04rem}
+.iProcess .iLegend{padding:0 3px;margin:0}
+.iProcess .iDeck{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:.875rem;color:var(--dim)}
+.iProcess .actions{margin:0;flex:1 1 415px}
+.iProcess .actions button svg{margin-right:4px}
+.iProcess .actions button{display:inline-flex;align-items:center;justify-content:center;flex:1 0 auto}
+.iProcess .iDeck>span{padding:4px 6px}
+.iProcess .iEvents{display:flex;flex-wrap:wrap;margin:0 -2px}
+.iProcess .iEvents button{flex:1 1 22%;max-width:100%;margin:2px;white-space:normal;padding:6px 8px;font-size:.875rem;font-weight:600}
+.iProcess .iEvents b{margin-right:4px;font-weight:700;color:var(--accent);padding-right:3px}
+.iProcess .iSummary{font-size:.94rem;line-height:1.48;padding:9px 13px}
+.iProcess details p{padding:4px 0 10px}
+.iProcess .tableFrame{overflow:auto}
+.iProcess .tableFrame table{min-width:0}
+.iProcess th,.iProcess td{font-size:.9rem;text-transform:none;letter-spacing:normal}
+@media (min-width:761px){
+ .iProcess .iEvents[data-count="5"] button{flex-basis:18%}
+ .iProcess .iEvents[data-count="6"] button{flex-basis:30%}
+}
+@media (max-width:610px){
+ .iFrame.iNew.iProcess .iArt{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:540px){
+ .iProcess .iMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .iProcess .iMetrics b{margin-left:0}
+ .iProcess .iMetrics span{padding:4px 6px;flex-direction:column}
+ .iProcess .iDeck .actions button{flex:1 1 40%}
+ .iProcess .iEvents button{white-space:normal;overflow-wrap:anywhere;flex:1 1 42%;min-width:0}
+}
+@media (max-width:415px){
+ .iProcess .iEvents button{flex-basis:22%}
+ .iProcess .iEvents button span{display:none}
+ .iProcess .iEvents b{margin-right:0;padding:0}
+}
+@media print{
+ .skip-link{display:none!important}
+ .iProcess .iSheets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+ .iProcess .iSheet{break-inside:avoid}
+ .iProcess .iPrint .iLimit{color:#222}
+ .iProcess .iSheet svg.ill{max-height:44mm;margin:auto}
+ .iProcess .iPrint .tableFrame{margin-top:7px}
+ .iProcess .iPrint table{min-width:0;font-variant-numeric:tabular-nums}
+}
 </style>
 </head>
 <body data-part="1">
@@ -631,8 +684,8 @@ function makeDefs(prefix){
  for(const [n,f,t] of [['tube','highMetal','lowMetal'],['bath','glow','liquid'],['part','al','backMetal']])s+='<linearGradient id="'+prefix+n+'" x2="0%" y2="100%"><stop stop-color="'+col(f)+'"/><stop offset="1" stop-color="'+col(t)+'"/></linearGradient>';
  return '<defs>'+s+'</defs>'
 }
-function svg(w,h,title,fn,showGrid=false){
- const id='MW07-'+(++uid)+'-',paint=n=>'url(#'+id+n+')';
+function svg(w,h,title,fn,showGrid=false,prefix='MW07'){
+ const id=prefix+'-'+(++uid)+'-',paint=n=>'url(#'+id+n+')';
  return '<svg class="ill" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+esc(title)+'" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid meet"><title>'+esc(title)+'</title>'+makeDefs(id)+(showGrid?rect(0,0,w,h,paint('grid')):'')+fn(paint,id)+'</svg>';
 }
 function key(text,figure){return '<span class="key"><svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true">'+figure+'</svg>'+text+'</span>'}
@@ -782,9 +835,246 @@ const basis="M5 · базирование и пневмоконтроль. На 
 const note="Какие шесть точек задают положение секции и что меняет зажим?";
 const stage=()=>mwDraw(st.MW07);
 
+/* ILL-05.2 · M7–M9. Ракурс секций принят по рис. 2. */
+const pitch=2.309;
+function joint(topT,botT){
+ return {diff:Math.abs(topT-botT),avg:(topT+botT)/2,over:topT>6||botT>6,
+   gapTop:Math.max(4,54-topT*8.5),gapBot:Math.max(4,54-botT*8.5)};
+}
+const scenes={
+ 9:{title:'Кинематика метчика',timing:'От хвостовика к отверстию',
+  question:'Куда вращать метчик и сколько он пройдёт вдоль оси за один оборот?',
+  names:['Начало','¼ оборота','½ оборота','¾ оборота','Оборот'],
+  units:['Поворот','Ход, мм','Время, с','Подача, мм/мин'],
+  hints:['Метка на инструменте стоит напротив нулевой риски. Выберите торец секции в ракурсе рис. 2.',
+    'Метка повернулась на четверть круга. Вдоль оси метчик прошёл четверть шага.',
+    'Метка внизу. За пол-оборота метчик углубился на половину шага.',
+    'До возврата метки осталось 90°. Подача направлена внутрь бобышки.',
+    'Метка снова вверху, но на виде сбоку поясок сместился на один шаг, 2,309 мм.'],
+  source:'M7, таблица G1″ и калькулятор резьбы. Однозаходная резьба с шагом P = 2,309 мм. При условных 240 об/мин подача n × P равна 554,16 мм/мин. Ход дан по модулю, время отсчитано от начала показанного оборота. Продольный масштаб увеличен. Режим станка выбирают по техкарте.'},
+ 11:{title:'Ниппельное соединение',timing:'Взгляд слева вдоль ключа',
+  question:'Почему один ключ одновременно сближает два торца и где лежит прокладка?',
+  names:['Разнесено','Наживлено','¼ оборота','½ оборота','¾ оборота','Касание'],
+  units:['Поворот','Ход слева, мм','Ход справа, мм','Сумма, мм'],
+  hints:['Между двумя секциями одна кольцевая прокладка. На продольном разрезе видны два сечения этого кольца.',
+    'Обе резьбы наживлены. Начало отсчёта выбрано за один оборот до касания прокладки.',
+    'Лопатки ключа упираются в два внутренних выступа. Оба торца проходят по четверти шага к середине.',
+    'Пол-оборота. Каждый торец прошёл половину шага, а суммарное сближение уже равно шагу.',
+    'Обе стороны продолжают сходиться. Метка на шлице идёт вместе с ключом.',
+    'Торцы коснулись одной прокладки. За оборот каждый прошёл 2,309 мм, суммарно 4,618 мм. Обжатие здесь не моделируется.'],
+  source:'M2, M7 и M8. Справа у левой секции резьба LH, слева у правой — RH. Секции не вращаются, отсчёт ведётся от середины ниппеля. Для двух одинаковых однозаходных резьб сближение за оборот равно 2P. Разнесённый вид дан отдельно. Форма зацепления условна. По рисунку нельзя определять момент затяжки.'},
+ 12:{title:'Стяжка верхнего и нижнего рядов',timing:'Зазоры в условных единицах',
+  question:'На каком шаге зазоры впервые расходятся, если нижний ряд остановился после первого оборота?',
+  names:['Наживлено','Шаг 1','Шаг 2','Шаг 3','Шаг 4','Шаг 5'],
+  units:['А · верх','А · низ','Б · верх','Б · низ'],
+  hints:['Сравните просветы между торцами на верхней и нижней осях. У обоих вариантов зазоры одинаковы.',
+    'Оба ряда сделали по одному обороту. Секции остаются параллельны.',
+    'Первое расхождение в Б. Сверху зазор уменьшился до 37, снизу остался 45,5. Наклон уже виден.',
+    'В Б разница достигла двух оборотов. Симулятор M9 показывает предупреждение.',
+    'В Б верх опередил низ на три оборота. Это порог опасного перекоса в модели M9.',
+    'В А оба ряда прошли пять оборотов. В Б тот же верхний зазор скрывает отставание нижнего ряда на четыре оборота.'],
+  source:'Симулятор M9 задаёт зазор в условных единицах как 54 − 8,5 × число оборотов, минимум 4. Здесь верх проходит от 0 до 5 оборотов. В А низ повторяет верх, в Б остаётся на 1 после первого шага. Наклон показан в масштабе схемы. Значения и пороги служат для сравнения, это не монтажные допуски.'}
+};
+let tapLeft=false;
+function sceneRow(n,i){
+ if(n===12){
+  const a=joint(i,i),b=joint(i,Math.min(i,1));
+  return [a.gapTop,a.gapBot,b.gapTop,b.gapBot].map(v=>fmt(v,1));
+ }
+ if(n===11&&!i)return ['—','—','—','—'];
+ const rev=(n===9?i:i-1)/4,x=rev*pitch;
+ return [rev*360+'°',fmt(x,5),...(n===9?[fmt(rev*60/240,4),fmt(240*pitch)]:[fmt(x,5),fmt(2*x,4)])];
+}
+function sweep(reverse){
+ // Взгляд вдоль оси от привода. Неподвижная риска на 12 часах.
+ const arc=path('M-65 -24A69.3 69.3 0 0 1 65 -24','info',3.5)+poly([[55,-25],[69,-11],[74,-32]],'info','none');
+ return group(reverse?'scale(-1 1)':'scale(1)',arc)+line(0,-78,0,-59,'ink',3);
+}
+function endView(angle,reverse,nipple){
+ const n=nipple?11:9,hand=reverse?'LH':'RH';
+ const view=nipple?'Ключ и шлицы':(reverse?'Справа':'Слева')+' · '+hand;
+ const rotation=reverse?'Против часовой':'По часовой';
+ return svg(324,240,view+'. '+rotation+' стрелки, '+angle+'°',p=>{
+  let rotor=dot(0,0,49,p('tube'),'ink',2);
+  if(nipple){
+   rotor+=dot(0,0,36,'s1','edge',2)+series(2,j=>group('rotate('+(j*180)+')',
+      rect(-6,-37,12,16,'lowMetal','ink',2,1)+poly([[-15,-30],[-6,-30],[-6,-16],[6,-8],[6,0],[-13,0]],'info','ink',1.6)))
+    +dot(0,0,13,'s1','ink',2)+rect(-7,-7,14,14,'info','ink',1.6);
+  }else{
+   rotor+=series(4,j=>group('rotate('+(45+90*j)+')',path('M-12 -49Q0 -17 12 -49','edge',2,'s1')))
+     +dot(0,0,26,p('part'),'edge',2)+rect(-15,-15,30,30,'s2','ink',2,3);
+  }
+  rotor+=poly([[-7,-36],[7,-36],[0,-47]],'ink','ink',1)+dot(0,-41,2.4,'s1');
+  return txt(162,26,view,'ink',21,1)
+   +group('translate(162 122)',(nipple?dot(0,0,55,'none','warn',7):'')+sweep(reverse)+group('rotate('+(reverse?-angle:angle)+')',rotor,'data-angle="'+angle+'"'))
+   +txt(162,223,rotation+' · '+angle+'°','info',20,1);
+ },false,code(n));
+}
+function tapSide(i,reverse){
+ const x=61+i*8,dir=reverse?'влево':'вправо';
+ return svg(324,240,'Вид сбоку. Подача '+dir+', ход '+sceneRow(9,i)[1]+' мм',p=>{
+  // Один шаг на продольном разрезе равен 32 единицам рисунка.
+  let s=rect(170,61,141,37,p('al'),'edge',2,2)+rect(170,150,141,37,p('al'),'edge',2,2)
+   +rect(x-43,108,93,32,p('tube'),'edge',2,4)+rect(x-42,108,23,32,p('steel'),'edge',1.6,2)
+   +poly([[x+41,94],[x+166,94],[x+184,106],[x+184,142],[x+166,154],[x+41,154]],p('tube'),'ink',2)
+   +series(4,j=>group('translate('+(x+46+j*32)+' 0)',path('M0 94L7 106H15L22 94M0 154L7 142H15L22 154','edge',2,'s1')))
+   +rect(x+53,115,131,18,'s2','edge',1.5,4)
+   +line(9,124,317,124,'edge',1.4,'12 4 2 4')
+   +line(61,74,61,174,'ink',2,'4 4')+rect(x-4,104,8,40,'info','ink',1.5,1)
+   +arrow(23,61,131,61,'info',3.6,14)+line(61,171,93,171,'edge',2)
+   +series(5,j=>line(61+j*8,165,61+j*8,177,'edge',1.5))
+   +poly([[x,166],[x-6,154],[x+6,154]],'info','none');
+  return txt(162,27,'Сбоку · подача '+dir,'ink',21,1)
+    +group(reverse?'translate(324 0) scale(-1 1)':'translate(0 0)',s)
+    +txt(reverse?247:77,201,'1 шаг','body',20,1)+txt(reverse?86:238,221,'Бобышка','ink',20,1);
+ },false,code(9));
+}
+function nippleSection(i){
+ const g=i?28-(i-1)*7:85;
+ return svg(324,240,'Слева LH, справа RH. Одна прокладка. '+scenes[11].hints[i],p=>{
+  const side=group('translate('+(155-g)+' 0)',
+   rect(-55,53,55,43,p('al'),'ink',2,2)+rect(-55,148,55,43,p('al'),'ink',2,2)
+    +line(-55,97,0,97,'info',3)+line(-55,147,0,147,'info',3));
+  const half=side+series(2,k=>group(k?'translate(0 244) scale(1 -1)':'translate(0 0)',
+    rect(82,98,80,14,p('tube'),'edge',1.6)+series(3,j=>line(88+28*j,99,97+28*j,111,'ink',2))))
+    +(i&&i<5?arrow(23,73,81,73,'info',3.5,14):'');
+  return txt(162,27,'Разрез стыка','ink',21,1)
+   +half+group('translate(324 0) scale(-1 1)',half)
+   +group('translate(155 0)',rect(0,55,14,42,'warn','ink',1.5,2)+rect(0,147,14,42,'warn','ink',1.5,2),'data-gasket="1"')
+   +rect(8,116,181,12,'info','ink',1.5,2)+rect(146,112,32,20,'info','ink',1.6,2)
+   +line(3,122,321,122,'ink',1.3,'13 4 2 4')
+   +txt(34,39,'LH','info',20,1)+txt(290,39,'RH','info',20,1)
+   +txt(162,223,'Одна прокладка','ink',20,1)+line(162,188,162,204,'warn',2.4);
+ },false,code(11));
+}
+function compareJoint(i,lag){
+ const bottom=lag?Math.min(i,1):i,{diff,gapTop,gapBot}=joint(i,bottom);
+ const angle=-Math.atan((gapBot-gapTop)/108)*180/Math.PI;
+ const name=lag?'Б · С отставанием':'А · Синхронно',tone=diff>=3?'bad':diff>=2?'warn':diff?'info':'ink';
+ return svg(324,240,name+'. Верх '+fmt(gapTop)+', низ '+fmt(gapBot)+'. Разница '+diff+' об.',p=>{
+  const part=rect(12,-65,22,130,p('tube'),'edge',1.8,3)+series(2,j=>rect(0,j*108-68,45,28,p('al'),'ink',2,3));
+  const row=(y,t,gap)=>line(63,y,223,y,'edge',1.5,'8 4 2 4')
+   +txt(8,y+7,t+' об.','body',20,1,'start')
+   +line(118,y,118+gap,y,tone,3)+dot(118,y,3,tone)+dot(118+gap,y,3,tone)
+   +txt(314,y+7,fmt(gap,1),tone,22,1,'end');
+  return txt(162,26,name,'ink',21,1)+group('translate(118 121) scale(-1 1)',part)
+   +line(118+gapTop,44,118+gapTop,198,'dim',1.6,'4 4')
+   +group('translate('+(118+(gapTop+gapBot)/2)+' 121) rotate('+angle+')',part)
+   +row(67,i,gapTop)+row(175,bottom,gapBot)
+   +txt(314,126,'Зазоры','body',20,1,'end')
+   +txt(162,224,diff>=3?'Опасный перекос':diff===2?'Разница 2 об.':diff?'Первый перекос':'Ряды идут ровно',tone,20,1);
+ },false,code(12));
+}
+function scenePair(n,i,reverse=tapLeft){
+ if(n===9)return [endView(i*90,reverse,false),tapSide(i,reverse)];
+ if(n===11)return [nippleSection(i),endView(Math.max(0,i-1)*90,false,true)];
+ return [compareJoint(i,false),compareJoint(i,true)];
+}
+function sceneLegend(n){
+ if(n===9)return key('Метка метчика',poly([[6,16],[20,16],[13,3]],'ink'))+key('Исходная риска',line(13,1,13,19,'ink',2,'4 3'))+key('Подача',arrow(2,10,24,10,'info'));
+ if(n===11)return key('Ключ',rect(1,6,24,8,'info','ink'))+key('Прокладка',dot(13,10,8,'none','warn',3))+key('Метка шлица',poly([[6,16],[20,16],[13,3]],'ink'));
+ return key('Зазор, усл. ед.',line(4,10,22,10,'ink',3)+dot(4,10,3,'ink')+dot(22,10,3,'ink'))+key('Вертикаль',line(13,1,13,19,'dim',2,'4 3'));
+}
+function extraControls(n){
+ if(n!==9)return '';
+ return '<div class="seg" role="group" aria-label="Торец секции на рис. 2">'+['Слева · RH','Справа · LH'].map((h,i)=>`<button type="button" data-hand="${i}" aria-pressed="${+tapLeft===i}">${h}</button>`).join('')+'</div>';
+}
+function setHand(frame,button){
+ tapLeft=button.dataset.hand==='1';
+ for(const b of frame.querySelectorAll('[data-hand]'))b.setAttribute('aria-pressed',String(+tapLeft===+b.dataset.hand));
+ drawScene(frame,true);
+}
+function printSteps(n){
+ if(n===9)return [[0,0],[0,1],[2,0],[2,1],[4,0],[4,1]];
+ if(n===11)return [[0,0],[1,1],[3,0],[3,1],[5,0],[5,1]];
+ return [[1,0],[1,1],[2,0],[2,1],[5,0],[5,1]];
+}
+
+const marks={next:'M4 12H20M14 6L20 12 14 18',prev:'M20 12H4M10 6L4 12 10 18',reset:'M4 4V10H10M4 10A8.3 8.3 0 1 1 5 17',play:'M6 4L20 12 6 20Z',pause:'M8 5V19M16 5V19'};
+function icon(k){return '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+marks[k]+'"/></svg>'}
+function sceneFrame(n,i){
+ return scenePair(n,i).map(a=>'<div class="iPane">'+a+'</div>').join('');
+}
+function sceneTable(n){
+ const d=scenes[n];
+ return table(d.title,['Кадр',...d.units],d.names.map((name,i)=>[name,...sceneRow(n,i)]));
+}
+const indices={};
+function sceneBody(n,inside,local){
+ const d=scenes[n],k=indices[n]||0;
+ const actions=[['restart','reset','Сначала'],['back','prev','Назад'],['play','play','Пуск'],['forward','next','Далее']];
+ return `<p class="iQuestion">${d.question}</p><div class="iLive">
+ ${extraControls(n)}<div class="playerTop"><b data-current></b><span>${d.timing}</span></div>
+ <div class="iMetrics"></div>${inside}
+ <div class="iLegend">${sceneLegend(n)}</div>
+ <div class="iDeck"><div class="actions">${actions.map(([key,sym,text])=>`<button type="button" data-scene="${key}"${key==='play'?' class="hot"':''}>${icon(sym)}${text}</button>`).join('')}</div>
+ <span>Показ · 3 с на кадр</span></div>
+ <div class="iEvents" data-count="${d.names.length}" role="group" aria-label="Перейти к кадру">${d.names.map((name,i)=>`<button type="button" data-event="${i}" aria-label="${i+1} · ${name}" aria-pressed="${i===k}"><b>${i+1}</b><span>${name}</span></button>`).join('')}</div>
+ <div class="iSummary" role="status" aria-atomic="true" id="${local}-step">${d.hints[k]}</div></div>
+ <details><summary>Данные и допущения</summary><p>${d.source}</p>${sceneTable(n)}</details><div class="iPrint"></div>`;
+}
+function printScene(n){
+ const d=scenes[n];
+ const out=printSteps(n).map(([i,panel])=>`<div class="iSheet"><b>${i+1} · ${d.names[i]}</b>${scenePair(n,i)[panel]}</div>`).join('');
+ return '<div class="iSheets">'+out+'</div><div class="iLegend">'+sceneLegend(n)+'</div>'+sceneTable(n)+'<p class="iLimit">'+d.hints[d.hints.length-1]+' '+d.source+'</p>';
+}
+// Вручную выбранный кадр сохраняется при смене части. Таймер не возобновляется.
+let running=null,timer=0;
+function stopScene(){
+ clearTimeout(timer);
+ if(running)running.querySelector('[data-scene="play"]').innerHTML=icon('play')+'Пуск';
+ running=null;
+}
+function drawScene(frame,announce=false){
+ const n=+frame.dataset.fig,d=scenes[n],i=indices[n]||0,last=d.names.length-1;
+ frame.dataset.index=i;
+ frame.querySelector('.iArt').innerHTML=sceneFrame(n,i);
+ frame.querySelector('[data-current]').textContent=(i+1)+' / '+(last+1)+' · '+d.names[i];
+ frame.querySelector('.iMetrics').innerHTML=sceneRow(n,i).map((value,j)=>'<span>'+d.units[j]+' <b>'+value+'</b></span>').join('');
+ const summary=frame.querySelector('.iSummary');
+ summary.setAttribute('aria-live',announce?'polite':'off');
+ summary.textContent=d.hints[i];
+ for(const b of frame.querySelectorAll('[data-event]'))b.setAttribute('aria-pressed',String(+b.dataset.event===i));
+ frame.querySelector('[data-scene="back"]').setAttribute('aria-disabled',String(i===0));
+ frame.querySelector('[data-scene="forward"]').setAttribute('aria-disabled',String(i===last));
+ frame.querySelector('[data-scene="play"]').innerHTML=running===frame?icon('pause')+'Пауза':icon('play')+(i===last?'Ещё раз':'Пуск');
+}
+function moveScene(frame,index){
+ const n=+frame.dataset.fig,last=scenes[n].names.length-1;
+ indices[n]=clamp(index,0,last);
+ if(indices[n]===last)stopScene();
+ drawScene(frame,true);
+}
+function playScene(frame){
+ const n=+frame.dataset.fig,i=indices[n]||0;
+ running=frame;
+ moveScene(frame,i===scenes[n].names.length-1?0:i);
+ function next(){
+  if(!frame.isConnected||running!==frame)return;
+  moveScene(frame,indices[n]+1);
+  if(running===frame)timer=setTimeout(next,3000);
+ }
+ timer=setTimeout(next,3000);
+}
+function sceneClick(ev){
+ const b=ev.target.closest('.iProcess button[data-scene],.iProcess button[data-event],.iProcess button[data-hand]');
+ if(!b||b.getAttribute('aria-disabled')==='true')return;
+ const frame=b.closest('.iProcess'),i=+frame.dataset.index;
+ const wasPlaying=running===frame;
+ stopScene();
+ if(b.dataset.hand!=null)return setHand(frame,b);
+ if(b.dataset.event!=null)return moveScene(frame,+b.dataset.event);
+ switch(b.dataset.scene){
+  case 'restart':return moveScene(frame,0);
+  case 'back':return moveScene(frame,i-1);
+  case 'forward':return moveScene(frame,i+1);
+  case 'play':if(!wasPlaying)playScene(frame);break;
+ }
+}
+
 function block(b){
  const n=b.n,k=code(n),local=k+'-'+(++instance),active=n===reference;
- const name=captions[n],cap=esc(b.cap);
+ const scene=scenes[n],name=scene?scene.title:captions[n],cap=esc(b.cap);
  const title=name?label(n)+' · '+name:label(n);
  const scale='<div class="iTools" role="group" aria-label="Масштаб рисунка '+n+'">'+
    '<button type="button" data-scale="-1" aria-label="Уменьшить рисунок '+n+'" aria-disabled="true">−</button>'+
@@ -795,8 +1085,8 @@ function block(b){
  const inside='<div class="iView" tabindex="0" role="region" aria-label="Рисунок '+n+'. Прокрутка стрелками">'+
    '<div class="iArt"'+(name?'':' role="img" aria-labelledby="'+local+'-caption"')+'>'+drawing+'</div></div>';
  const head='<div class="iBar"><strong>'+title+'</strong>'+scale+'</div>';
- return '<div class="blk figwrap iFrame'+(name?' iNew':'')+'" data-fig="'+n+'" data-ill="'+k+'" role="group" aria-label="'+title+'">'+
-   head+(active?'<p class="iQuestion">'+note+'</p><div class="iLive"><div class="iBoard">'+inside+
+ return '<div class="blk figwrap iFrame'+(scene?' iNew iProcess':name?' iNew':'')+'" data-fig="'+n+'" data-ill="'+k+'" role="group" aria-label="'+title+'">'+
+   head+(scene?sceneBody(n,inside,local):active?'<p class="iQuestion">'+note+'</p><div class="iLive"><div class="iBoard">'+inside+
    '<div class="iLegend"></div><div class="iPlayer"></div><div class="iSummary" id="'+local+'-desc"></div></div>'+
    '<div class="iControls"></div></div><details><summary>Пояснение и исходные данные</summary><p>'+basis+'</p>'+describeTable()+'</details><div class="iPrint"></div>':inside)+
    '<div id="'+local+'-caption" class="figcap"><b>'+label(n)+'.</b> '+cap+'</div></div>';
@@ -866,7 +1156,11 @@ function configure(){
  });
 }
 function preparePrint(){
- 
+ stopScene();
+ for(const frame of document.querySelectorAll('.iProcess')){
+   frame.querySelector('.iPrint').innerHTML=printScene(+frame.dataset.fig);
+   frame.classList.add('has-print');
+ }
  for(const target of document.querySelectorAll('[data-ill="MW07"] .iPrint')){target.innerHTML=printed();target.closest('.iFrame').classList.add('has-print')}
 }
 function printed(){
@@ -881,6 +1175,8 @@ let initialized=false;
 function mount(main){
  if(!initialized){
    initialized=true;
+   main.addEventListener('click',sceneClick);
+   document.addEventListener('visibilitychange',()=>{if(document.hidden)stopScene()});
    main.addEventListener('click',ev=>{
      const b=ev.target.closest('.iTools [data-scale]');
      if(b&&b.getAttribute('aria-disabled')!=='true')resize(b.closest('.iFrame'),Number(b.dataset.scale));
@@ -893,6 +1189,8 @@ function mount(main){
    
  }
  
+ stopScene();
+ for(const frame of main.querySelectorAll('.iProcess'))drawScene(frame);
  if(watch)watch.disconnect();
  root=main.querySelector('[data-ill="MW07"]');
  if(!root)return;
@@ -912,7 +1210,7 @@ function mount(main){
    watch.observe(board);
  }
 }
-return {block,mount,stage,};
+return {block,mount,stage,joint,sceneFrame,sceneRow,printScene};
 })();
 
 const FIGS={
@@ -1052,24 +1350,7 @@ b+=T(x+100,y+50,l1,"tI ts")+T(x+100,y+68,l2,"tD ts");
 });
 b+=T(360,274,"технологию и место операции (литьё или механообработка) задаёт чертёж и техкарта предприятия","tD ts","middle");
 return S(720,286,b);},
-9:()=>{let b=T(360,24,"Нарезка резьбы G1″ в бобышке: метчик, стружка, две стороны","tI tb","middle");
-// boss cross-section horizontal (tap enters from right through entry chamfer)
-b+=RC(110,90,410,110,"fS2","sL",10)+T(315,112,"бобышка коллектора (разрез)","tI ts","middle");
-b+=RC(110,140,410,26,"fS","sL",0);
-b+=PP("M110,140 L504,140 L520,132 M110,166 L504,166 L520,174","ac",2.2);
-b+=T(518,124,"фаска входа","tA ts","end")+L(504,128,512,136,"ac");
-// tap from right
-b+=RC(430,145,140,16,"fDim","sL",3)+RC(570,148,74,10,"fDim","sL",3);
-for(let x=438;x<508;x+=10)b+=L(x,140,x+6,166,"ln");
-b+=PP("M544,126 q26,-16 54,-4","ac",2)+ARR(602,120,"fA")+T(572,108,"вращение","tA ts","middle");
-b+=L(464,210,416,210,"ac","",2.4)+`<path d="M408,210 l9,-4.5 v9 z" class="fA"/>`+T(440,228,"подача = шаг резьбы","tD ts","middle");
-// chips exiting right
-[[526,148],[542,160],[554,150]].forEach(([x,y])=>{b+=PP(`M${x},${y} q7,-6 13,0 q-6,5 -13,0`,"wn",1.6);});
-b+=T(612,188,"стружка — на выход","tW ts","middle");
-// RH/LH mini
-b+=RC(60,232,150,34,"fS","sL",6)+T(135,254,"правая резьба →","tG ts","middle");
-b+=RC(510,232,150,34,"fS","sL",6)+T(585,254,"← левая резьба","tM ts","middle");
-return S(720,278,b);},
+9:()=>ILL.sceneFrame(9,0),
 10:()=>{let b=T(360,24,"Профиль резьбы G1″ (ISO 228-1, 55°): сверление в поле D1 и обжатие прокладки","tI tb","middle");
 // left: 55 deg Whitworth profile & D / D1 / drill band
 b+=RC(24,52,334,186,"fS2","sL",10)+T(191,74,"Профиль G1″ (55°, шаг 2,309 мм)","tI","middle");
@@ -1087,45 +1368,8 @@ b+=RC(404,162,90,46,"fS","sL",4)+RC(508,162,90,46,"fS","sL",4)+RC(494,152,14,66,
 b+=T(616,182,"перетяг:","tB ts")+T(616,196,"выдавлена!","tD ts");
 b+=T(360,260,"заходная фаска 45° защищает прокладку от среза острой кромкой торца","tD ts","middle");
 return S(720,274,b);},
-11:()=>{let b=T(360,24,"Ниппель и одна плоская прокладка стыка: привод изнутри ниппельным ключом","tI tb","middle");
-// two adjacent section bosses (cross-section) with gasket compressed between faces
-b+=RC(54,88,286,122,"fS2","sL",8)+RC(380,88,286,122,"fS2","sL",8);
-b+=T(197,80,"секция слева (правая резьба)","tI ts","middle")+T(523,80,"секция справа (левая резьба)","tI ts","middle");
-// hollow collector bore
-b+=RC(54,126,286,46,"fS","sL",0)+RC(380,126,286,46,"fS","sL",0);
-// single flat gasket compressed directly between boss end faces
-b+=RC(342,102,36,94,"fD",'opacity=".85" stroke="var(--bad)" stroke-width="1.5"',4);
-b+=RC(342,130,36,38,"fS","sL",0);
-b+=T(360,224,"1 плоская прокладка между торцами","tB ts","middle")+L(360,212,360,198,"bd");
-// hollow nipple screwed into both bosses
-b+=RC(230,122,260,54,"fDim","sL",4)+RC(230,134,260,30,"fS2","sL",2);
-for(let x=238;x<336;x+=10){b+=L(x,122,x+5,134,"gd")+L(x,164,x+5,176,"gd");}
-for(let x=384;x<482;x+=10){b+=L(x+5,122,x,134,"mg")+L(x+5,164,x,176,"mg");}
-// internal drive lugs (splines) inside nipple bore + long nipple key
-b+=RC(348,134,24,7,"fA","sL",1)+RC(348,157,24,7,"fA","sL",1);
-b+=L(72,149,388,149,"ac","5 3",2.2)+T(146,143,"ниппельный ключ / шток","tA ts","middle");
-b+=T(360,64,"внутренние приливы (шлицы)","tA ts","middle")+L(360,70,360,134,"ac");
-// tightening arrows
-b+=L(130,242,236,242,"gd","",2.4)+ARR(244,242,"fG")+L(590,242,484,242,"gd","",2.4)+`<path d="M476,242 l10,-4.5 v9 z" class="fG"/>`;
-b+=T(360,260,"вращение ниппеля изнутри стягивает торцы и обжимает прокладку","tG","middle");
-return S(720,272,b);},
-12:()=>{let b=T(360,24,"Сборка на ниппелях: стенд, стяжка верхнего и нижнего рядов без перекоса","tI tb","middle");
-// stand
-b+=RC(60,214,600,18,"fDim","sL",4)+T(360,248,"стенд / рольганг сборки","tD ts","middle");
-[120,300,480,620].forEach(x=>{b+=CC(x,214,7,"fN",'stroke="var(--line2)" stroke-width="1.4"');});
-// three sections
-[170,300,430].forEach((x,i)=>{
-b+=RC(x,86,104,126,"fS2","sL",10);
-b+=RC(x+14,108,76,20,"fS","sL",4)+RC(x+14,170,76,20,"fS","sL",4);
-b+=T(x+52,154,"секция","tI ts","middle");
-if(i<2){b+=RC(x+104,112,26,14,"fW",'opacity=".8" stroke="var(--warn)" stroke-width="1.2"',3)+RC(x+104,174,26,14,"fW",'opacity=".8" stroke="var(--warn)" stroke-width="1.2"',3);}});
-// end draw arrows
-b+=L(96,150,156,150,"gd","",2.6)+ARR(164,150,"fG");
-b+=L(624,150,564,150,"gd","",2.6)+`<path d="M556,150 l10,-4.5 v9 z" class="fG"/>`;
-b+=T(360,58,"автомат: синхронно двумя штоками · ручной стенд: попеременно верх / низ","tG","middle");
-// straight datum check on top
-b+=L(160,76,560,76,"ln","5 4")+T(560,70,"контрольная прямая","tD ts","end");
-return S(720,262,b);},
+11:()=>ILL.sceneFrame(11,0),
+12:()=>ILL.sceneFrame(12,0),
 13:()=>{let b=T(360,24,"Первичная гидропроверка герметичности собранного радиатора","tI tb","middle");
 // pump/tank left
 b+=RC(24,104,126,104,"fS2","sL",8)+T(87,124,"вода + насос","tI ts","middle");
@@ -1722,7 +1966,7 @@ const PARTS=[
         blocks: [
           FIG(
             9,
-            "Нарезка резьбы в бобышке коллектора: метчик входит с фаски входа, вращение совмещено с подачей, равной шагу резьбы; стружка выводится наружу и не остаётся в канале. Снизу — две стороны секции: правая резьба с одной стороны батареи и левая с другой; их нельзя перепутать при переналадке."
+            "Взгляд от привода к бобышке. В ракурсе рис. 2 метчик RH слева вращается по часовой стрелке, метчик LH справа — против. За полный оборот подача в глубину одинакова."
           ),
           SUB("Резьба G1″ в цифрах"),
           TB(
@@ -1777,7 +2021,7 @@ const PARTS=[
           ),
           CAL(
             "danger",
-            "Чужая левая резьба на правой стороне — остановка, а не «подбор ниппеля»",
+            "Если направление резьбы не совпадает с чертежом, остановите операцию и проверьте установку",
             "Если при переналадке стороны перепутаны, ниппель одной рукой не встанет в обе секции. Признак — ниппель вворачивается с одной стороны и закусывает с другой при правильном положении секций. Линию останавливают и проверяют инструмент обеих сторон, а не подбирают ниппель «посильнее»."
           ),
           RULES(
@@ -1859,14 +2103,14 @@ const PARTS=[
         blocks: [
           FIG(
             11,
-            "Межсекционный ниппель между двумя секциями (разрез): левая часть вворачивается в правую резьбу одной секции, правая — в левую резьбу соседней; одна плоская прокладка обжата непосредственно между торцами бобышек. Ниппель вращают изнутри длинным ниппельным ключом или штоком за внутренние шлицы, стягивая секции навстречу друг другу."
+            "Ниппель соединяет правый торец левой секции (LH) с левым торцом правой (RH). Ключ вращает ниппель за внутренние шлицы. Одна кольцевая прокладка лежит между торцами."
           ),
           SUB("Устройство стыка — что чем работает"),
           TB(
             ["Элемент", "Функция", "Типовой отказ"],
             [
-              ["Правая резьба ниппеля", "входит в правую сторону секции и при вращении втягивает её", "сорванные нитки, закусывание при перекосе"],
-              ["Левая резьба ниппеля", "входит в левую сторону соседней секции и втягивает её навстречу", "путаница сторон при переналадке линии"],
+              ["Правая резьба ниппеля", "входит в левый торец правой секции (RH на рис. 2)", "сорванные нитки, закусывание при перекосе"],
+              ["Левая резьба ниппеля", "входит в правый торец левой секции (LH на рис. 2)", "путаница сторон при переналадке линии"],
               ["Плоская прокладка стыка (1 шт. на ниппель)", "уплотнение стыка между торцами бобышек соседних секций", "прокладка зажата кромкой, перекручена, выдавлена или разрушена печью окраски"],
               ["Внутренние шлицы (приливы) ниппеля", "передача момента от ниппельного ключа или штока станка к обеим резьбам", "срыв шлицев при закусывании резьбы или грубой перетяжке"]
             ]
@@ -1912,7 +2156,7 @@ const PARTS=[
           ),
           RULES(
             [
-              "Стороны ниппеля не перепутать: правая — в правую, левая — в левую сторону секции.",
+              "Сверьте направления резьбы по чертежу. Соединяйте RH с RH, LH с LH.",
               "Прокладка — новая на каждый стык; старая уходит из сборки вместе с дефектным стыком.",
               "Закусил ниппель — вывернуть и осмотреть, а не увеличивать момент."
             ]
@@ -1927,7 +2171,7 @@ const PARTS=[
         blocks: [
           FIG(
             12,
-            "Сборка батареи на стенде: секции стоят на рольганге, ниппели стягивают соседние секции навстречу друг другу одновременно в верхнем и нижнем коллекторах (на автоматических двухшпиндельных агрегатах Savelli / Gi-Zeta — синхронно двумя штоками с контролем момента и угла; на ручном стенде — попеременно верх и низ). Контрольная прямая поверху показывает требуемую прямолинейность."
+            "Обороты указаны слева от каждого ряда, зазоры в условных единицах — справа. Сравните нижние зазоры при одинаковом ходе верхнего ряда."
           ),
           WID("assembly", "Комплект батареи: ниппели, прокладки и длина"),
           WID("nipplesim", "Симулятор стяжки стыка: верхний и нижний ряды"),
@@ -3052,7 +3296,7 @@ root.innerHTML=`<div class="w-actions" style="margin:0 0 12px">
 <div class="w-outs" aria-live="polite">${out("nsTopV","Верхний ниппель","об.")}${out("nsBotV","Нижний ниппель","об.")}${out("nsSkew","Разница верх / низ","об.")}<div class="w-out" style="min-width:240px;flex:2"><div class="l">Состояние стыка</div><div style="margin-top:7px" id="nsB">—</div></div></div>
 <div class="w-note">Попробуйте затянуть только верхний ряд до 5 оборотов — секция перекосится и зажмёт прокладку клином. Затем сбросьте стык и выполните попеременную (шаг ≤ 1 оборот) или синхронную стяжку до 5–6 оборотов. Превышение 6 оборотов имитирует перетяг с выдавливанием прокладки.</div>`;
 const draw=()=>{
-const diff=Math.abs(topT-botT),avg=(topT+botT)/2,over=topT>6||botT>6;
+const {diff,avg,over,gapTop,gapBot}=ILL.joint(topT,botT);
 setOut(root,"nsTopV",fmt(topT,0),"об.");setOut(root,"nsBotV",fmt(botT,0),"об.");setOut(root,"nsSkew",fmt(diff,0),"об.");
 let b;
 if(over)b=["b-bad","ПЕРЕТЯГ · прокладка выдавлена наружу, риск трещины буртика — распустить и заменить прокладку"];
@@ -3062,7 +3306,6 @@ else if(topT>=5&&botT>=5)b=["b-good","СТЫК СОБРАН РОВНО · про
 else if(avg===0)b=["b-info","секции наживлены от руки · начните попеременную или синхронную стяжку"];
 else b=["b-info","стяжка идёт ровно ("+fmt(avg,1)+" / 5 об.) · продолжайте малыми шагами"];
 $("#nsB",root).innerHTML=`<span class="badge ${b[0]}">${b[1]}</span>`;
-const gapTop=Math.max(4,54-topT*8.5),gapBot=Math.max(4,54-botT*8.5);
 const lx=160,rxTop=lx+140+gapTop,rxBot=lx+140+gapBot;
 const gColor=over?"fD":diff>=3?"fD":diff===2?"fW":(topT>=5&&botT>=5)?"fG":"fA";
 let g=RC(lx,36,140,124,"fS2","sL",8)+T(lx+70,104,"Секция 1 (база)","tI ts","middle");
