@@ -245,6 +245,21 @@ const chain=(N,E)=>ill.cutFrame(6,0,{N,E,pitch:80,db:42});
   check(chain(12,NaN).includes("Проверьте ввод") && !chain(12,NaN).includes("rotate("), "MW06 · ошибочный ввод снимает расчёт");
   check(ill.cutFrame(6,1,{N:6,E:NaN,pitch:80,db:42}).includes("Проверьте ввод"), "MW06 · нет сравнения без исходного биения");
 
+// ILL-07. Проверка всех состояний, включая невидимые на экране при печати.
+  for(const [n,names] of [[1, ["Алюминий", "Полный биметалл"]], [10, ["Отверстие", "Готовая резьба"]], [13, ["Заполнение", "Выдержка", "Отвод воды"]]]){
+    const paper=ill.printCut(n),seen=new Set(ids(paper));
+    check(seen.size===ids(paper).length && (paper.match(/class="iPair"/g)||[]).length===names.length,`ILL-07 · ${n} · печать`);
+    names.forEach((name,i)=>{
+      const s=ill.cutFrame(n,i);
+      check(s.includes(name) && paper.includes(name) && (s.match(/role="img"/g)||[]).length>=2,`ILL-07 · ${n} · ${name}`);
+      check(ids(s).every(id=>!seen.has(id)) && [...s.matchAll(/url\(#([^)]+)\)/g)].every(m=>ids(s).includes(m[1])),`ILL-07 · ${n} · локальные заливки`);
+      check(!/NaN|Infinity|undefined/.test(s+paper) && paper.includes('Проверка'),`ILL-07 · ${n} · геометрия и пояснения`);
+    });
+  }
+check(ill.cutFrame(1,1).includes('Обход') && ill.printCut(1).includes('MW08'),'MW01 · два маршрута закрытия');
+  check(ill.cutFrame(10,0).includes('55°') && ill.cutFrame(10,1).includes('30,291–30,931') && ill.cutFrame(10,0).includes('30,50–30,75'),'MW10 · поле D₁ и сверление');
+  check([0,1,2].every(i=>ill.cutFrame(13,i).includes('Учебная схема')),'MW13 · область применения на каждом виде');
+
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
