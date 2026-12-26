@@ -228,6 +228,23 @@ t("plan no stale catalog counts", !/14 дефект|14\/14|из 35|Катало�
     ill.sceneRow(12,2).join("/") === "37/37/37/45,5", "MW12 · первое расхождение на втором шаге");
   check(ill.joint(4,1).diff === 3 && ill.sceneFrame(12,4).includes("Опасный перекос"), "MW12 · порог M9");
   check(ill.joint(6,5).gapTop === 4 && !ill.joint(6,6).over && ill.joint(7,6).over, "M9 · предел зазора и перетяг");
+// ILL-06. Проверка всех состояний, включая невидимые на экране при печати.
+  for(const [n,names] of [[2, ["A · правая", "B · левая"]], [5, ["Граница зачистки"]], [6, ["По расчёту M5", "Сравнить с b = 0"]], [8, ["Трение", "TIG / лазер", "Завальцовка", "Резьба"]], [15, ["Точечный знак"]], [17, ["Дуга", "Винт", "Лесенка"]]]){
+    const paper=ill.printCut(n),seen=new Set(ids(paper));
+    check(seen.size===ids(paper).length && (paper.match(/class="iPair"/g)||[]).length===names.length,`ILL-06 · ${n} · печать`);
+    names.forEach((name,i)=>{
+      const s=ill.cutFrame(n,i);
+      check(s.includes(name) && paper.includes(name) && (s.match(/role="img"/g)||[]).length>=2,`ILL-06 · ${n} · ${name}`);
+      check(ids(s).every(id=>!seen.has(id)) && [...s.matchAll(/url\(#([^)]+)\)/g)].every(m=>ids(s).includes(m[1])),`ILL-06 · ${n} · локальные заливки`);
+      check(!/NaN|Infinity|undefined/.test(s+paper) && paper.includes('Проверка'),`ILL-06 · ${n} · геометрия и пояснения`);
+    });
+  }
+const chain=(N,E)=>ill.cutFrame(6,0,{N,E,pitch:80,db:42});
+  check(chain(21,0).includes("N = 21 · b = 0") && !/rotate\([1-9]/.test(chain(21,0)), "MW06 · нулевое биение");
+  check(chain(4,40).includes("N = 4 · b = 40") && chain(4,40).includes(">b</text>"), "MW06 · клин на стыке");
+  check(chain(12,NaN).includes("Проверьте ввод") && !chain(12,NaN).includes("rotate("), "MW06 · ошибочный ввод снимает расчёт");
+  check(ill.cutFrame(6,1,{N:6,E:NaN,pitch:80,db:42}).includes("Проверьте ввод"), "MW06 · нет сравнения без исходного биения");
+
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

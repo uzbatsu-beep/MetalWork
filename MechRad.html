@@ -568,6 +568,31 @@ body.light .figwrap.iNew{--page:#f1f3f1;--s1:#fff;--s2:#f6f7f5;--s3:#e8eeed;--in
  .iProcess .iPrint .tableFrame{margin-top:7px}
  .iProcess .iPrint table{min-width:0;font-variant-numeric:tabular-nums}
 }
+
+/* ILL-06 */
+.iFrame.iNew.iCut .iArt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
+.iCut .iSection{min-width:0;background:var(--s1);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;justify-content:space-between}
+.iCut .iSection b{display:block;text-align:center;padding:7px 4px;font:700 1rem/1.35 var(--txt);color:var(--ink)}
+.iCut .iSection svg.ill{width:100%;height:auto;margin:auto}
+.iCut .iLive .seg{margin-top:0;margin-bottom:0}
+.iCut .seg button{white-space:normal;overflow-wrap:anywhere;max-width:calc(100% - 6px);min-height:44px}
+.iCut .iNodes{columns:2;column-gap:2em;padding:0 6px 0 2.1em;margin:2px 0;font:400 .94rem/1.45 var(--txt);color:var(--body)}
+.iCut .iNodes li{break-inside:avoid}
+.iCut .iNodes li::marker{font-weight:bold;color:var(--accent)}
+@media screen and (max-width:670px){
+ .iFrame.iNew.iCut .iArt{grid-template-columns:minmax(0,1fr)}
+ .iCut .iNodes{columns:1}
+}
+@media print{
+ .iFrame.iNew.iCut{break-inside:auto!important;page-break-inside:auto!important}
+ .iFrame.iNew.iCut .iPair{break-inside:avoid;page-break-inside:avoid;margin:0 0 9pt}
+ .iCut .iPrint .iSection svg.ill{max-height:47mm}
+ .iCut .iPrint .iSection b,.iCut .iNodes{font-size:9.5pt;color:#111}
+ .iCut .iPrint .iArt{margin-bottom:4pt}
+ .iCut .iPrint .iSection{background:white}
+}
+
+
 </style>
 </head>
 <body data-part="1">
@@ -830,7 +855,7 @@ const $=key=>root.querySelector('[data-ui="'+key+'"]');
 const code=n=>'MW'+String(n).padStart(2,'0');
 const label=n=>'Рис. '+n;
 const reference=7;
-const captions={"7": "Базирование секции по схеме 3–2–1"};
+const captions={"2": "Ориентация резьб секции", "5": "Зачистка и защищаемые поверхности", "6": "Торцовка от общих баз", "8": "Четыре способа закрытия дна", "15": "Иглоударная маркировка", "17": "Изгиб и скручивание","7": "Базирование секции по схеме 3–2–1"};
 const basis="M5 · базирование и пневмоконтроль. На исходном виде видны три нижних упора и два боковых. Шестой контакт отсутствует в проекции. В образце он обозначен как C1, отдельно от зажима.";
 const note="Какие шесть точек задают положение секции и что меняет зажим?";
 const stage=()=>mwDraw(st.MW07);
@@ -943,7 +968,7 @@ function nippleSection(i){
    +group('translate(155 0)',rect(0,55,14,42,'warn','ink',1.5,2)+rect(0,147,14,42,'warn','ink',1.5,2),'data-gasket="1"')
    +rect(8,116,181,12,'info','ink',1.5,2)+rect(146,112,32,20,'info','ink',1.6,2)
    +line(3,122,321,122,'ink',1.3,'13 4 2 4')
-   +txt(34,39,'LH','info',20,1)+txt(290,39,'RH','info',20,1)
+   +txt(34,39,'B · LH','info',20,1)+txt(290,39,'A · RH','info',20,1)
    +txt(162,223,'Одна прокладка','ink',20,1)+line(162,188,162,204,'warn',2.4);
  },false,code(11));
 }
@@ -1072,6 +1097,205 @@ function sceneClick(ev){
  }
 }
 
+// ILL-06. Один набор геометрий и пояснений для экрана, печати и встроенных проверок.
+const cuts={},cutChoices={};
+const plane=(name,draw,h=226)=>({name,draw,h});
+const axis=(x,y,u,v)=>line(x,y,u,v,'dim',1.45,'14 4 3 4');
+const tag=(x,y,t,X,Y,c='accent')=>line(x,y,X,Y,c,1.8)+dot(X,Y,3.2,c)+badge(x,y,t,c,Math.max(32,14*String(t).length+12),30,20);
+const zone=(x,y,w,h,c='accent')=>rect(x,y,w,h,'none',c,2.4,2,'stroke-dasharray="6 3"');
+const mark=(x,y,c='bad')=>line(x-8,y-8,x+8,y+8,c,4)+line(x-8,y+8,x+8,y-8,c,4);
+const big=(x,y,t,c='ink')=>txt(x,y,t,c,21,1);
+function cutFrame(n,i=0,model){
+ const c=cuts[n],s=c.states[i];
+ return c.draw(i,model).map(({name,draw,h})=>'<div class="iSection"><b>'+esc(name)+'</b>'+
+  svg(324,h,s[0]+' · '+name+'. '+s[1],draw,false,code(n))+'</div>').join('');
+}
+function cutSummary(n,i){
+ const [title,seen,why,verify]=cuts[n].states[i];
+ return '<strong>'+esc(title)+'</strong><p><b>На схеме</b> · '+esc(seen)+'</p><p><b>'+ (cuts[n].diagnostic?'Гипотеза':'Как читать') +'</b> · '+esc(why)+'</p><p><b>Проверка</b> · '+esc(verify)+'</p>';
+}
+function cutBody(n,inside){
+ const c=cuts[n];
+ return '<p class="iQuestion">'+esc(c.question)+'</p><div class="iLive">'+
+  (c.states.length>1?'<div class="seg" role="group" aria-label="Сравнить варианты">'+c.states.map(([name],i)=>'<button type="button" data-cut="'+i+'" aria-pressed="'+(i===0)+'">'+esc(name)+'</button>').join('')+'</div>':'')+
+  inside+(c.legend||'')+'<div role="status" aria-atomic="true" class="iSummary">'+cutSummary(n,0)+'</div></div><div class="iPrint"></div>';
+}
+function printCut(n,model){
+ const c=cuts[n];
+ return (c.legend||'')+c.states.map((_,i)=>'<div class="iPair"><div class="iArt">'+cutFrame(n,i,model)+'</div>'+cutSummary(n,i)+'</div>').join('');
+}
+function drawCut(frame,i){
+ const n=+frame.dataset.fig;
+ cutChoices[n]=i;
+ for(const b of frame.querySelectorAll('[data-cut]'))b.setAttribute('aria-pressed',String(+b.dataset.cut===i));
+ frame.querySelector('.iArt').innerHTML=cutFrame(n,i,frame.cutModel);
+ frame.querySelector('.iSummary').innerHTML=cutSummary(n,i);
+}
+function mountCuts(main){
+ for(const f of main.querySelectorAll('.iCut')){
+   if(cutChoices[f.dataset.fig])drawCut(f,cutChoices[f.dataset.fig]);
+   f.onclick=e=>{const b=e.target.closest('[data-cut]');if(b)drawCut(f,+b.dataset.cut)};
+ }
+}
+
+function machinedBody(p,x,w,hand){
+ const mid=x+w/2;
+ let s=rect(x+15,46,w-30,138,p('part'),'edge',2,3)+rect(mid-8,43,16,136,'s1','edge',2);
+ for(const y of [65,159]){
+  s+=rect(x,y-20,w,40,p('al'),'ink',2)+rect(x,y-9,w,18,'s1','edge',1.8);
+  for(const a of [0,1]){
+   const z=a?x+w:x;
+   if(hand!==-2)s+=series(3,k=>line(z+(a?-1:1)*(3+k*6),y-9,z+(a?-1:1)*(7+k*6),y+9,'edge',1.8));
+   if(a===hand)s+=zone(z-(a?24:4),y-24,28,48);
+  }
+  s+=rect(mid-8,y+(y===65?7:-22),16,16,'s1')+line(mid-8,y+(y===65?9:-21),mid-8,y+(y===65?21:-9),'edge',1.8)+line(mid+8,y+(y===65?9:-21),mid+8,y+(y===65?21:-9),'edge',1.8)+axis(x-6,y,x+w+6,y);
+ }
+ return s;
+}
+cuts[2]={
+ question:'На каком торце соседней секции окажется выбранная резьба?',
+ states:[
+ ['A · правая','Слева на обоих коллекторах секции расположен торец A с правой резьбой RH. На паре выделен торец A второй секции.','К нему обращён торец B первой секции с левой резьбой LH. Ниппель входит в обе резьбы.','Сверьте верхний и нижний стыки в MW11 при том же направлении взгляда.'],
+ ['B · левая','Справа на обоих коллекторах расположен торец B с левой резьбой LH. На паре выделен торец B первой секции.','Ему соответствует A второй секции. Направление резьбы при переходе к сборке сохраняется.','Найдите B на сборочном разрезе MW11. Перед сборкой проверьте маркировку и резьбу обеих деталей.']
+ ],
+ cap:'Условная ориентация при взгляде с лицевой стороны, верх секции наверху. Выделение пунктиром следует за торцом. Направление резьбы задают буквы RH и LH.',
+ draw(i){return [
+  plane('Взгляд с лицевой стороны',p=>machinedBody(p,60,204,i)+tag(56,21,'A',69,53)+tag(268,21,'B',255,53)+big(64,213,'RH')+big(260,213,'LH')),
+  plane('Две секции · до стяжки',p=>machinedBody(p,15,126,i?1:-1)+machinedBody(p,183,126,i?-1:0)+
+   tag(115,21,'B',131,54)+tag(209,21,'A',193,54)+big(119,213,'LH')+big(205,213,'RH')+
+   series(2,j=>rect(143,58+j*94,38,14,p('steel'),'ink',2)))
+ ]}
+};
+cuts[5]={
+ question:'Где заканчивается заусенец и начинается рабочая поверхность?',
+ states:[['Граница зачистки','А — основание заусенца на кромке ребра. У бобышки кресты стоят на уплотняющем торце и стенке отверстия.','На увеличении видна линия продолжения исходной кромки. Встречная штриховка показывает зону, которую нельзя снимать.','Сравните кромку с профилем по чертежу. Осмотрите торец и отверстие на риски и завал кромки.']],
+ cap:'Увеличение А относится к ребру. Припуск условный. Граница зачистки и требования к уплотняющему пояску задаются чертежом.',
+ draw(){return [
+  plane('Разрез · ребро и бобышка',p=>
+   path('M53 51H175L185 34L186 51V99H275V195H53Z','ink',2,p('al'))+
+   rect(93,126,183,42,'s1','ink',2)+axis(80,147,300,147)+
+   path('M230 125H274V100H250V114H230ZM230 169H274V194H250V180H230Z','warn',2,p('steel'))+
+   mark(274,110)+mark(245,168)+zone(159,29,44,44)+tag(104,24,'А',160,36)),
+  plane('А · кромка крупно',p=>path('M28 105H180L225 24L233 105V196H28Z','ink',2,p('al'))+
+   path('M180 104L225 24L233 104Z','bad',2,p('hatch'))+line(27,105,279,105,'ink',2.4,'7 4')+
+   path('M28 107H232V195H28Z','edge',1,p('steel'))+big(94,41,'Заусенец')+lead(210,69,166,50,45,'bad')+rect(63,136,140,31,'s1')+big(133,159,'Сохранить'))
+ ]}
+};
+function updateStack(root,N,E,pitch,db){
+ const frame=root.closest('main, #main')?.querySelector('[data-ill="MW06"]');
+ if(!frame)return;
+ frame.cutModel={N,E,pitch,db};
+ drawCut(frame,+frame.querySelector('[data-cut][aria-pressed="true"]').dataset.cut);
+}
+function faceChain(i,m={N:12,E:40,pitch:80,db:42}){
+ const {N,pitch,db}=m,E=i?0:m.E;
+ if(!Number.isInteger(N)||N<2||N>40||![pitch,db,m.E].every(Number.isFinite)||db<=0||pitch<=0||m.E<0)
+  return big(162,92,'Проверьте ввод')+big(162,131,'в расчёте M5');
+ const drift=(E/1000)/db*pitch*N*(N-1)/2;
+ const step=288/N,bend=E?Math.min(49,12+drift*2):0;
+ const level=k=>162+bend*k*(k-1)/(N*(N-1));
+ const angle=k=>Math.atan2(level(k+1)-level(k),step)*180/Math.PI;
+ return big(162,23,'N = '+N+' · b = '+fmt(E,1)+' мкм')+
+   rect(41,49,82,63,'s2','ink',2)+poly([[123+(E?21:0),49],[262,49],[262,112],[123,112]],'s2','ink',2)+
+   (E?poly([[123,49],[144,49],[123,112]],'warn','ink',1.5)+tag(193,73,'b',132,57):line(123,49,123,112,'accent',3))+
+   axis(10,162,315,162)+series(N,k=>group('translate('+(18+k*step)+' '+level(k)+') rotate('+angle(k)+')',
+   rect(0,-24,step-1,24,'s3','ink',1.3)+line(0,0,step-1,0,'accent',3)));
+}
+cuts[6]={
+ question:'Как одна и та же ошибка торца повторяется на стыках?',
+ states:[
+ ['По расчёту M5','Слева показаны две оси обработки и общие базы. Справа над пакетом увеличен один стык. b — разность по диаметру буртика.','При одинаковом знаке ошибки наклон нарастает от стыка к стыку. Пунктир показывает исходную прямую.','Измените N и b в расчёте M5. Сравните число секций, клин и направление смещения. Численный сдвиг считайте по модели.'],
+ ['Сравнить с b = 0','Клин исчезает. При том же N основания секций лежат на прямой.','Для сравнения обнулена только ошибка на рисунке. Ввод в расчёте сохранён.','Вернитесь к виду «По расчёту M5» и сравните последний торец с прямой.']
+ ],
+ cap:'Треугольники обозначают опоры, штрихпунктир — оси и контрольную прямую. Клин и прогиб увеличены условно, их размеры на экране не являются измерением.',
+ draw(i,m){return [
+  plane('Базы и оси фрез',p=>machinedBody(p,78,168,-2)+series(2,j=>{
+   const y=65+94*j;
+   return series(2,k=>group(k?'translate(324 0) scale(-1 1)':'translate(0 0)',
+    rect(12,y-7,37,14,p('tube'),'edge',2)+rect(49,y-29,16,58,p('steel'),'ink',2)+
+    axis(6,y,77,y)+arrow(12,y-20,44,y-20,'info',2.5,8)))+
+    poly([[113+j*98,184],[103+j*98,202],[123+j*98,202]],'ink')
+  })+line(80,203,246,203,'ink',3)+poly([[93,110],[75,100],[75,120]],'ink')),
+  plane('Стык и вид пакета сверху',()=>faceChain(i,m))]}
+};
+function closureSection(p,i){
+ // Один и тот же сектор соединения, стенка слева, пробка справа.
+ let s=axis(16,123,307,123);
+ if(i===3){
+  const thread='M142 27V53L160 65L142 77L160 89L142 101L160 113L142 125L160 137L142 149V156';
+  return s+path(thread+'H32V27Z','ink',2,p('al'))+
+   path(thread+'V168H87V198H286V27Z','ink',2,p('steel'))+
+   rect(93,156,47,12,p('poly'),'ink',2)+tag(53,195,'У',108,162)+tag(204,57,'Р',155,88);
+ }
+ if(i===2)return s+path('M28 26H139V144Q139 159 154 159H229V192H151Q92 192 92 137V110H28Z','ink',2,p('al'))+
+  path('M153 95H220V41H290V149H153Z','ink',2,p('steel'))+
+  path('M140 94H152V150H224V158H140Z','ink',2,p('poly'))+tag(60,174,'З',128,170)+tag(252,90,'Г',145,116);
+ s+=rect(28,27,120,143,p('al'),'ink',2)+rect(148,85,146,85,p('steel'),'ink',2);
+ if(i===0)return s+path('M138 85Q106 54 128 48Q147 48 150 73Q175 49 186 71Q187 86 158 85V169Q192 177 181 193Q162 209 148 179Q117 208 109 188Q105 173 138 169Z','ink',2,p('hatch'))+tag(244,47,'Г',175,74);
+ return s+path('M120 170Q151 190 178 170L148 132Z','ink',2,p('hatch'))+tag(230,197,'Ш',151,160);
+}
+cuts[8]={
+ question:'По какой детали профиля можно узнать способ закрытия дна?',
+ states:[
+ ['Трение','Г — выдавленный грат с обеих сторон зоны соединения.','Материал вытесняется при осадке. Утолщения расположены у границ контакта.','Проверьте соосность, осадку и грат по технологической карте.'],
+ ['TIG / лазер','Ш — локальный краевой шов у наружной поверхности.','На схеме показан один вариант проплавления. Форма реального шва зависит от процесса.','На контрольном сечении оцените непрерывность и глубину проплавления по требованиям изделия.'],
+ ['Завальцовка','З — загнутая кромка под буртом. Г — тонкая прослойка герметика.','Кромка удерживает пробку, прослойка перекрывает путь утечки.','Проверьте охват бурта по окружности и непрерывность слоя герметика.'],
+ ['Резьба','Р — сопряжённые витки. У — уплотнение под буртом пробки.','В этом варианте резьба создаёт прижатие, герметичность обеспечивает отдельное кольцо.','Сверьте профиль резьбы, посадку кольца и затяжку с чертежом и картой сборки.']
+ ],
+ cap:'Условные варианты одного узла. Разное направление штриховки разделяет стенку и пробку, точки обозначают уплотняющий материал. Герметичность проверяют испытанием.',
+ draw(i){return [
+  plane('Осевой разрез · дно',p=>axis(162,14,162,210)+rect(44,23,61,163,p('al'),'ink',2)+rect(219,23,61,163,p('al'),'ink',2)+
+   rect(105,135,114,51,p('steel'),'ink',2)+zone(75,112,65,91)+tag(64,83,'А',87,113)+rect(124,41,76,34,'s1')+big(162,64,'Канал')),
+  plane('А · условный профиль',p=>closureSection(p,i))]}
+};
+cuts[15]={
+ question:'Где поставить знак, чтобы игла оставалась вне уплотняющего пояска?',
+ states:[['Точечный знак','А — плоская площадка на приливе. Заштрихован кольцевой торец вокруг отверстия. Один знак состоит из отдельных отпечатков.','Удары иглы следуют по сетке. Риски на уплотняющем пояске и в резьбе недопустимы.','Сопоставьте границы поля с чертежом, проверьте читаемость знаков и отсутствие следов иглы за пределами площадки.']],
+ cap:'Условный пример размещения. Шаг и глубина точек зависят от материала и требований к маркировке.',
+ draw(){return [
+  plane('Торец секции',p=>rect(23,58,277,117,p('part'),'edge',2,14)+dot(93,116,69,'s1','ink',2)+dot(93,116,65,p('al'),'ink',2)+
+   dot(93,116,42,'s1','ink',2)+dot(93,116,35,'none','edge',2)+axis(11,116,171,116)+axis(93,29,93,207)+
+   rect(182,82,102,63,'s1','ink',2,3)+big(237,122,'7 3 2')+zone(194,93,27,40)+tag(240,36,'А',207,94)),
+  plane('А · один знак и игла',p=>zone(25,20,147,185)+
+   ['11111','00001','00010','00100','01000','01000','01000'].map((row,r)=>Array.from(row,(a,k)=>dot(50+k*24,41+r*24,a==='1'?7.5:1.6,a==='1'?'ink':'dim')).join('')).join('')+
+   rect(215,20,68,50,p('tube'),'ink',2,4)+path('M235 70H263V116L249 150L235 116Z','ink',2,p('steel'))+arrow(296,76,296,141,'info',3)+
+   path('M197 158H240Q249 177 258 158H305V198H197Z','ink',2,p('al')))
+ ]}
+};
+cuts[17]={
+ question:'Меняется линия кромки в плане или высота угла над плитой?',
+ states:[
+ ['Дуга','Кромка отклоняется от хорды между крайними секциями. Углы остаются в плоскости опор.','Возможна повторяющаяся угловая ошибка торца, как в MW06.','Измерьте стрелу относительно прямой в плане и проверьте отсутствие отрыва углов.'],
+ ['Винт','Четвёртый угол поднят над плитой. Три остальные точки опираются на неё.','Кромка в плане может оставаться прямой, хотя опорные точки не лежат в одной плоскости.','Оцените зазор под свободным углом относительно заданных опор без принудительного прижатия.'],
+ ['Лесенка','Кромки соседних секций смещены ступенью на стыках. Отрыва угла от плиты нет.','Скачок виден на коротком участке. Он отличается от плавного отклонения по всей длине.','Проверьте смещение каждой пары соседних секций относительно общей базы.']
+ ],
+ cap:'Условная аксонометрия. Деформации увеличены. Кружки обозначают опорные точки, штриховая линия — исходную кромку. Стрелка указывает направление второго вида.',
+ draw(i){
+  function off(j){return i===0?32*(1-((j-4)/4)**2):i===2?11*Math.floor(j/2):0}
+  function side(top){
+   const point=(j,k,b=0)=>{
+    const u=i===2?b:j;
+    const y=off(u);
+    return top?[26+34*j,51+84*k+y]:[78+26*j-50*k-y*.35,100+56*k+y*.55-(i===1&&!k?58*j/8:0)];
+   };
+   let s=top?'':poly([[16,184],[241,184],[311,98],[86,98]],'s3','edge',2)+poly([[16,184],[241,184],[241,198],[16,198]],'al','edge',2)+poly([[241,184],[311,98],[311,112],[241,198]],'edge');
+   for(let j=0;j<8;j++){
+    const a=point(j,0,j),b=point(j+1,0,j),c=point(j+1,1,j),d=point(j,1,j);
+    s+=poly([a,b,c,d],j%2?'s2':'al','ink',1.8);
+    if(!top)s+=poly([d,c,[c[0],c[1]+7],[d[0],d[1]+7]],'edge','ink',1.2);
+   }
+   if(top)return s+line(18,51,306,51,'info',2.6,'7 4')+(i===0?arrow(162,53,162,83,'bad',3):'');
+   for(const [j,k] of [[0,0],[0,1],[8,1],[8,0]]){
+    const [x,y]=point(j,k,j?7:0);
+    s+=dot(x,y,6,'s1','ink',2.4);
+   }
+   return s+arrow(145,17,145,73,'info',3)+big(117,29,'В')+
+    (i===1?line(286,49,286,100,'bad',3,'6 4')+dot(286,100,5,'ink')+tag(237,24,'4',286,42):'');
+  }
+  return [plane('Опоры на плите',()=>side(false)),plane('В · сверху',()=>side(true))];
+ }
+};
+
 function block(b){
  const n=b.n,k=code(n),local=k+'-'+(++instance),active=n===reference;
  const scene=scenes[n],name=scene?scene.title:captions[n],cap=esc(b.cap);
@@ -1085,6 +1309,8 @@ function block(b){
  const inside='<div class="iView" tabindex="0" role="region" aria-label="Рисунок '+n+'. Прокрутка стрелками">'+
    '<div class="iArt"'+(name?'':' role="img" aria-labelledby="'+local+'-caption"')+'>'+drawing+'</div></div>';
  const head='<div class="iBar"><strong>'+title+'</strong>'+scale+'</div>';
+ if(cuts[n])return '<div class="blk figwrap iFrame iNew iCut" data-fig="'+n+'" data-ill="'+k+'" role="group" aria-label="'+title+'">'+
+   head+cutBody(n,inside)+'<div class="figcap"><b>'+label(n)+'.</b> '+cap+'</div></div>';
  return '<div class="blk figwrap iFrame'+(scene?' iNew iProcess':name?' iNew':'')+'" data-fig="'+n+'" data-ill="'+k+'" role="group" aria-label="'+title+'">'+
    head+(scene?sceneBody(n,inside,local):active?'<p class="iQuestion">'+note+'</p><div class="iLive"><div class="iBoard">'+inside+
    '<div class="iLegend"></div><div class="iPlayer"></div><div class="iSummary" id="'+local+'-desc"></div></div>'+
@@ -1156,6 +1382,10 @@ function configure(){
  });
 }
 function preparePrint(){
+ for(const frame of document.querySelectorAll('.iCut')){
+   frame.querySelector('.iPrint').innerHTML=printCut(+frame.dataset.fig,frame.cutModel);
+   frame.classList.add('has-print');
+ }
  stopScene();
  for(const frame of document.querySelectorAll('.iProcess')){
    frame.querySelector('.iPrint').innerHTML=printScene(+frame.dataset.fig);
@@ -1173,6 +1403,7 @@ function printed(){
 }
 let initialized=false;
 function mount(main){
+ mountCuts(main);
  if(!initialized){
    initialized=true;
    main.addEventListener('click',sceneClick);
@@ -1210,7 +1441,7 @@ function mount(main){
    watch.observe(board);
  }
 }
-return {block,mount,stage,joint,sceneFrame,sceneRow,printScene};
+return {updateStack,cutFrame,printCut,block,mount,stage,joint,sceneFrame,sceneRow,printScene};
 })();
 
 const FIGS={
@@ -1240,35 +1471,7 @@ if(i<6){const x1=s.x+s.w,x2=ST[i+1].x;
 b+=L(x1+2,123,x2-6,123,"ac","",2.4)+ARR(x2-4,123,"fA");}});
 b+=T(360,242,"пробка (3) — только где она предусмотрена конструкцией секции","tD ts","middle");
 return S(720,256,b);},
-2:()=>{let b=T(360,24,"Секция радиатора: коллекторы, бобышки G1″ и донное отверстие","tI tb","middle");
-// section body front view
-b+=`<path d="M210,70 L510,70 L486,250 L234,250 Z" fill="var(--s2)" stroke="var(--line2)" stroke-width="1.4"/>`;
-// fins hint
-[270,330,390,450].forEach(x=>{b+=L(x,82,x-6,238,"ln","3 5");});
-// collectors: top and bottom horizontal channels
-b+=RC(196,104,328,34,"fS","sL",6)+RC(196,104,328,34,"fN",'fill="url(#f2-w)" opacity=".55"',6);
-b+=RC(196,182,328,34,"fS","sL",6)+RC(196,182,328,34,"fN",'fill="url(#f2-w)" opacity=".55"',6);
-b+=`<linearGradient id="f2-w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38c8ff" stop-opacity=".28"/><stop offset="1" stop-color="#38c8ff" stop-opacity=".05"/></linearGradient>`;
-// vertical channel
-b+=RC(344,138,32,44,"fS","sL",4);
-b+=T(360,98,"верхний коллектор","tC ts","middle")+T(262,200,"нижний коллектор","tC ts","middle");
-b+=T(360,164,"вертикальный канал","tD ts","middle");
-// side bosses G1 left/right top/bottom (flush with collectors x=196..524)
-[[150,104],[150,182],[524,104],[524,182]].forEach(([x,y])=>{
-b+=RC(x,y,46,34,"fS2","sL",4);
-for(let r=x+6;r<x+40;r+=6)b+=L(r,y+4,r,y+10,"ln");
-b+=T(x+23,y+22,"G1″","tA ts","middle");});
-// bottom hole + plug in lower collector (centre bottom)
-b+=RC(344,216,32,20,"fW",'opacity=".8" stroke="var(--warn)" stroke-width="1.2"',2);
-b+=PP("M344,226 L376,226","wn",1.6)+T(360,252,"донная пробка / крышка","tW ts","middle");
-// labels left (both left bosses = RH; route leader cleanly without crossing text)
-b+=T(16,80,"правая резьба (RH)","tG")+T(16,94,"верх и низ слева","tD ts")+L(132,86,150,112,"gd")+L(138,94,138,194,"gd")+L(138,194,150,194,"gd");
-b+=T(16,144,"торцы — уплотняющие","tD")+T(16,158,"поверхности стыка","tD ts")+L(122,150,148,130,"ln");
-// labels right (both right bosses = LH)
-b+=T(596,104,"левая резьба (LH)","tM")+T(596,118,"верх и низ справа","tD ts")+L(590,114,572,118,"mg")+L(590,114,572,196,"mg");
-b+=T(596,174,"бобышки под ниппели","tA")+T(596,188,"соосно коллекторам","tD ts")+L(590,180,572,198,"ac");
-b+=T(16,228,"стенка контура","tD")+T(16,244,"не менее 1,5 мм","tD ts")+L(120,234,232,234,"ln");
-return S(720,272,b);},
+2:()=>ILL.cutFrame(2),
 3:()=>{let b=T(360,24,"Сравнение разрезов: алюминиевая vs биметаллическая секция","tI tb","middle");
 // left: aluminum section
 b+=RC(24,52,320,196,"fS2","sL",10)+T(184,74,"Алюминиевая секция (Al-Si)","tI","middle");
@@ -1299,57 +1502,10 @@ panel(267,"Средняя секция",100);
 panel(520,"Высокая секция",136);
 b+=T(360,278,"меняют шаг шпинделей, упоры и программу; базы и упоры переналаживают — а не «поджимают» деталь вручную","tD","middle");
 return S(720,292,b);},
-5:()=>{let b=T(360,24,"Шлифовка / зачистка: что снимаем и что защищать","tI tb","middle");
-// section centre
-b+=RC(250,80,220,150,"fS2","sL",10)+RC(268,104,184,26,"fS","sL",5)+RC(268,192,184,26,"fS","sL",5);
-[310,360,410].forEach(x=>{b+=L(x,94,x,228,"ln","3 5");});
-b+=T(360,146,"секция","tI","middle")+T(360,166,"после литья","tD ts","middle");
-// grinding wheel top-right on parting edge
-b+=CC(452,64,26,"fDim",'stroke="var(--line2)" stroke-width="1.4"')+CC(452,64,6,"fN",'stroke="var(--line2)" stroke-width="1.2"');
-b+=T(486,68,"лента / круг","tD ts");
-b+=PP("M430,82 q-6,10 0,20","gd",2.4)+T(424,108,"облой и литники","tG","end")+L(428,104,438,92,"gd");
-// forbidden: boss faces left/right
-[[208,104],[208,192],[486,104],[486,192]].forEach(([x,y])=>{
-b+=RC(x,y,26,26,"fD",'opacity=".35" stroke="var(--bad)" stroke-width="1.4"',3);
-b+=PP(`M${x+5},${y+5} L${x+21},${y+21} M${x+21},${y+5} L${x+5},${y+21}`,"bd",1.8);});
-b+=T(360,252,"торцы бобышек и отверстия — под защитой или до их открытия","tB","middle");
-b+=T(16,104,"можно:","tG")+T(16,122,"облой, следы литников,","tD ts")+T(16,138,"заусенцы рёбер","tD ts");
-b+=T(560,168,"нельзя:","tB")+T(560,186,"шлифовать торцы,","tD ts")+T(560,202,"забивать отверстия,","tD ts")+T(560,218,"утонять рёбра","tD ts");
-return S(720,268,b);},
-6:()=>{let b=T(360,24,"Торцовка коллекторов от общих баз и накопление перекоса («банан»)","tI tb","middle");
-// left: facing of 4 bosses (two-sided from common datums)
-b+=RC(54,70,264,170,"fS2","sL",8)+T(186,92,"секция в приспособлении","tI ts","middle");
-[[90,112],[90,176],[248,112],[248,176]].forEach(([x,y])=>{
-b+=RC(x,y,32,28,"fS","sL",4);
-const dir=x<150?-1:1;
-b+=L(x+(dir>0?36:-4),y+2,x+(dir>0?36:-4),y+26,"ac","",2.2);});
-b+=RC(58,104,18,42,"fDim","sL",3)+RC(58,168,18,42,"fDim","sL",3);
-b+=RC(296,104,18,42,"fDim","sL",3)+RC(296,168,18,42,"fDim","sL",3);
-b+=T(67,96,"фрезы","tD ts","middle")+T(305,96,"фрезы","tD ts","middle");
-b+=T(186,262,"двусторонняя торцовка от общих баз приспособления","tD ts","middle");
-// right: banana accumulation (arc bend)
-b+=RC(392,70,314,170,"fN","sL",8)+T(549,92,"накопление по батарее (дуга)","tI ts","middle");
-b+=L(408,112,688,112,"ln","5 4")+T(688,106,"контрольная прямая","tD ts","end");
-for(let i=0;i<5;i++){const x=412+i*44,y=118+i*i*2.6;
-b+=`<rect x="${x}" y="${y.toFixed(1)}" width="36" height="66" rx="5" class="fS sL" transform="rotate(${(i*2.2).toFixed(1)} ${(x+18).toFixed(1)} ${(y+33).toFixed(1)})"/>`;}
-b+=L(642,114,642,162,"bd","3 3")+ARD(642,166,"fD")+T(650,136,"сдвиг","tB")+T(650,150,"конца","tB");
-b+=T(549,262,"угловая ошибка торца складывается по дуге «банана»","tD ts","middle");
-return S(720,278,b);},
+5:()=>ILL.cutFrame(5),
+6:()=>ILL.cutFrame(6),
 7:()=>ILL.stage(),
-8:()=>{let b=T(360,24,"Донная крышка / пробка алюминиевой секции: четыре промышленных технологии","tI tb","middle");
-const cards=[
-[20,56,"1 · Сварка трением","fG","tG","вращение крышки → шов","контроль грата и соосности"],
-[372,56,"2 · TIG / лазерная сварка","fC","tC","шов по кромке дна","строго ДО торцовки (увод!)"],
-[20,162,"3 · Вальцовка + герметик","fW","tW","обжим кромки по кругу","выдержка полимеризации!"],
-[372,162,"4 · Резьбовая пробка","fA","tA","резьба + прокладка / клей","термостойкость к печи 200 °C"]
-];
-cards.forEach(([x,y,t,fc,tc,l1,l2])=>{
-b+=RC(x,y,328,92,"fS2","sL",8)+T(x+14,y+22,t,tc);
-b+=RC(x+14,y+34,74,42,"fS","sL",4)+RC(x+32,y+64,38,14,fc,'opacity=".45" stroke="var(--line2)" stroke-width="1.1"',2);
-b+=T(x+100,y+50,l1,"tI ts")+T(x+100,y+68,l2,"tD ts");
-});
-b+=T(360,274,"технологию и место операции (литьё или механообработка) задаёт чертёж и техкарта предприятия","tD ts","middle");
-return S(720,286,b);},
+8:()=>ILL.cutFrame(8),
 9:()=>ILL.sceneFrame(9,0),
 10:()=>{let b=T(360,24,"Профиль резьбы G1″ (ISO 228-1, 55°): сверление в поле D1 и обжатие прокладки","tI tb","middle");
 // left: 55 deg Whitworth profile & D / D1 / drill band
@@ -1415,19 +1571,7 @@ b+=RC(496,136,154,48,"fS","sL",5)+T(573,164,"радиатор под возду�
 b+=T(573,222,"пузырьки сразу показывают точку течи","tC ts","middle");
 b+=T(360,262,"порог ΔP в Air Decay зависит от объёма батареи (числа секций N); калибруют по мастер-детали","tD ts","middle");
 return S(720,276,b);},
-15:()=>{let b=T(360,24,"Иглоударная маркировка: читаемый код после испытания, вне уплотняющих поверхностей","tI tb","middle");
-// marker head
-b+=RC(280,44,160,40,"fDim","sL",8)+T(360,62,"маркировочная головка","tI ts","middle");
-b+=PP("M320,84 L318,116 M360,84 L360,122 M400,84 L402,116","ln",2.2);
-[[318,124],[340,130],[360,132],[380,130],[402,124]].forEach(([x,y])=>{b+=CC(x,y,3,"fA");});
-// flat pad on collector end with readable dot-peen style code
-b+=RC(190,140,340,92,"fS2","sL",10)+T(360,162,"плоская площадка на торце / коллекторе","tD ts","middle");
-b+=T(360,188,"MR 500x12","tA tb","middle")+T(360,210,"17.12 SV 0147","tA","middle");
-for(let x=254;x<=466;x+=12)b+=CC(x,220,1.4,"fA");
-b+=T(545,188,"код: изделие · дата ·","tD ts")+T(545,204,"линия · № прибора","tD ts")+L(530,200,520,204,"ac");
-b+=T(16,188,"не ставить на:","tB")+T(16,206,"резьбы, торцы, рёбра","tD ts");
-b+=RC(16,240,300,28,"fN",'stroke="var(--bad)" stroke-width="1.1"',6)+T(26,258,"бракованный прибор не маркируют как годный","tB ts");
-return S(720,278,b);},
+15:()=>ILL.cutFrame(15),
 16:()=>{let b=T(360,24,"Локализация течи: стык, пробка или стенка — три разных передела лечения","tI tb","middle");
 // radiator block
 b+=RC(170,80,380,140,"fS2","sL",10);
@@ -1446,19 +1590,7 @@ b+=PP("M470,138 q4,14 -1,24","cy",2);
 b+=T(560,120,"3 · стенка: пора,","tB")+T(560,138,"вскрытая обработкой","tD ts")+L(548,132,480,132,"bd");
 b+=T(360,296,"лечение всегда возвращается к своему переделу: сборке, пробке или литью","tD","middle");
 return S(720,308,b);},
-17:()=>{let b=T(360,24,"Геометрия дефектов батареи на поверочной плите: «банан», «винт» и «лесенка»","tI tb","middle");
-const p=(x,t,sub)=>{b+=RC(x,52,216,174,"fS2","sL",8)+T(x+108,74,t,"tI","middle")+T(x+108,210,sub,"tD ts","middle");};
-p(18,"1 · «Банан» (дуга)","неперпендикулярность торцов");
-b+=L(34,104,218,104,"ln","4 3");
-for(let i=0;i<4;i++){const x=40+i*42,y=108+i*i*3.4;b+=`<rect x="${x}" y="${y.toFixed(1)}" width="32" height="52" rx="4" class="fS sL" transform="rotate(${(i*2.8).toFixed(1)} ${x+16} ${(y+26).toFixed(1)})"/>`;}
-p(252,"2 · «Винт» (пропеллер)","разность ширин верх / низ ΔW");
-for(let i=0;i<4;i++){const x=276+i*42,sk=(i-1.5)*4;b+=`<polygon points="${x+sk},108 ${x+30+sk},108 ${x+30-sk},168 ${x-sk},168" class="fS sL"/>`;}
-b+=T(360,190,"углы качаются на плите","tW ts","middle");
-p(486,"3 · «Лесенка» (уступ)","чужой типоразмер / уход базы");
-[0,0,14,14].forEach((dy,i)=>{const x=508+i*42;b+=RC(x,106+dy,32,56,"fS","sL",4);});
-b+=L(586,106,602,106,"bd","",2)+L(586,120,602,120,"bd","",2)+T(650,118,"уступ","tB ts");
-b+=T(360,250,"все три дефекта видны на сборке до испытания: «банан» и «винт» не выпрямляют натяжкой ниппелей","tD ts","middle");
-return S(720,264,b);},
+17:()=>ILL.cutFrame(17),
 18:()=>{let b=T(360,24,"Контроль резьбы и торцов: двусторонние калибры ПР / НЕ и индикатор на оправке","tI tb","middle");
 // double-ended GO / NO-GO thread gauge into boss
 b+=RC(36,64,296,126,"fS2","sL",8)+T(184,82,"резьбовые калибры ПР / НЕ","tI ts","middle");
@@ -1630,7 +1762,7 @@ const PARTS=[
         blocks: [
           FIG(
             2,
-            "Секция радиатора в схематичном разрезе: верхний и нижний коллекторы с внутренними каналами, вертикальный канал между ними, четыре боковые бобышки с резьбой G1″ (правая — с одной стороны батареи, левая — с другой), донное отверстие нижнего коллектора под пробку или крышку. Торец каждой бобышки — уплотняющая поверхность стыка: прокладка ниппеля прижимается именно к ней."
+            "Условная ориентация при взгляде с лицевой стороны, верх секции наверху. Выделение пунктиром следует за торцом. Направление резьбы задают буквы RH и LH."
           ),
           SUB("Три группы поверхностей секции"),
           COLS(
@@ -1815,7 +1947,7 @@ const PARTS=[
         blocks: [
           FIG(
             5,
-            "Зоны шлифовки и защиты. Зелёным — допустимая зачистка: облой, следы литников, заусенцы рёбер. Красным — запретные зоны: торцы бобышек (уплотняющие поверхности) и открытые отверстия коллекторов. Абразив, попавший в отверстие, или снятый с торца металл не восстанавливаются последующей обработкой."
+            "Увеличение А относится к ребру. Припуск условный. Граница зачистки и требования к уплотняющему пояску задаются чертежом."
           ),
           CAL(
             "info",
@@ -1878,7 +2010,7 @@ const PARTS=[
         blocks: [
           FIG(
             6,
-            "Слева: торцовка бобышек верхнего и нижнего коллекторов с обеих сторон секции в приспособлении, базирующем секцию по литым поверхностям и упорам. Справа: накопление малой неперпендикулярности торцов секций по стыкам батареи — суммарный сдвиг конца батареи («банан») растёт с числом секций, даже если каждая секция отдельно выглядит допустимой."
+            "Треугольники обозначают опоры, штрихпунктир — оси и контрольную прямую. Клин и прогиб увеличены условно, их размеры на экране не являются измерением."
           ),
           SUB("Что проверяют при торцовке"),
           TB(
@@ -1920,7 +2052,7 @@ const PARTS=[
         blocks: [
           FIG(
             8,
-            "Четыре промышленных технологии закрытия донного отверстия алюминиевой секции: сварка трением (контроль грата и соосности), TIG / лазерная сварка (строго до торцовки из-за теплового увода), вальцовка крышки с анаэробным герметиком (нужна выдержка полимеризации до испытания) и резьбовая пробка с термостойким уплотнением."
+            "Условные варианты одного узла. Разное направление штриховки разделяет стенку и пробку, точки обозначают уплотняющий материал. Герметичность проверяют испытанием."
           ),
           SUB("Когда операция нужна, а когда её нет"),
           TB(
@@ -2281,7 +2413,7 @@ const PARTS=[
         blocks: [
           FIG(
             15,
-            "Иглоударная маркировка на плоской площадке торца секции вне резьб и уплотняющих торцов: головка с иглой формирует код из точек — обозначение изделия, дату, линию и порядковый номер прибора. Глубина точек мала и не должна ослаблять стенку канала или попадать на посадочные поверхности."
+            "Условный пример размещения. Шаг и глубина точек зависят от материала и требований к маркировке."
           ),
           SUB("Что должен содержать код"),
           TB(
@@ -2431,7 +2563,7 @@ const PARTS=[
           ),
           FIG(
             17,
-            "Три геометрических дефекта собранной батареи на поверочной плите: «банан» (дуговой изгиб от неперпендикулярности торцов), «винт» (пропеллерность от разности ширин верх/низ ΔW) и «лесенка» (ступенька от пересортицы типоразмера или ухода базы)."
+            "Условная аксонометрия. Деформации увеличены. Кружки обозначают опорные точки, штриховая линия — исходную кромку. Стрелка указывает направление второго вида."
           ),
           WID("diagwiz", "Мастер диагностики: от признака к проверке"),
           SUB("Протокол локализации течи"),
@@ -2950,14 +3082,16 @@ root.innerHTML=`<div class="w-actions" style="margin:0 0 12px"><span style="font
 <div id="stChart" style="margin-top:14px"></div>
 <div class="w-outs" aria-live="polite">${out("stDrift","Сдвиг конца батареи","мм")}${out("stBow","Стрела дуги «банана»","мм")}<div class="w-out"><div class="l">Оценка (учебные пороги)</div><div style="margin-top:7px" id="stB">—</div></div></div>
 <div class="w-note">Угловая ошибка торца θ = b/db складывается по всем стыкам батареи по дуге квадратично: сдвиг конца ≈ (b/db)·s·N·(N−1)/2, стрела дуги ≈ (b/db)·s·(N−1)²/8. На графике изгиб преувеличен для наглядности. Пороги (1,0 и 3,0 мм) — учебные ориентиры: реальный допуск задают чертёж секции и ТУ изделия.</div>`;
-const calc=()=>{const N=parseFloat($("#stN",root).value),E=parseFloat($("#stE",root).value),pitch=parseFloat($("#stPitch",root).value),db=parseFloat($("#stDb",root).value);Object.assign(WS,{stN:N,stE:E,stPitch:pitch,stDb:db});
-$$("[data-stn]",root).forEach(b=>b.classList.toggle("on",+b.dataset.stn===Math.round(N)));
-if(!(N>=2&&E>=0&&pitch>0&&db>0)){$("#stB",root).innerHTML=`<span class="badge b-warn">проверьте ввод: N ≥ 2, b ≥ 0, s и db &gt; 0</span>`;setOut(root,"stDrift","—","мм");setOut(root,"stBow","—","мм");$("#stChart",root).innerHTML="";return;}
+const calc=()=>{const N=parseFloat($("#stN",root).value),E=parseFloat($("#stE",root).value),pitch=parseFloat($("#stPitch",root).value),db=parseFloat($("#stDb",root).value);const entered=v=>Number.isFinite(v)?v:null;
+Object.assign(WS,{stN:entered(N),stE:entered(E),stPitch:entered(pitch),stDb:entered(db)});
+ILL.updateStack(root,N,E,pitch,db);
+$$("[data-stn]",root).forEach(b=>b.classList.toggle("on",+b.dataset.stn===N));
+if(!(Number.isInteger(N)&&N>=2&&N<=40&&E>=0&&pitch>0&&db>0)){$("#stB",root).innerHTML=`<span class="badge b-warn">проверьте ввод. N — целое от 2 до 40, b ≥ 0, s и db &gt; 0</span>`;setOut(root,"stDrift","—","мм");setOut(root,"stBow","—","мм");$("#stChart",root).innerHTML="";return;}
 const theta=(E/1000)/db,drift=theta*pitch*N*(N-1)/2,bow=theta*pitch*(N-1)*(N-1)/8;
 setOut(root,"stDrift",fmt(drift,2),"мм");setOut(root,"stBow",fmt(bow,2),"мм");
 const b=drift<=1?["b-good","сдвиг мал · в пределах контрольной прямой"]:drift<=3?["b-warn","сдвиг заметен · проверьте прямолинейность батареи на сборке"]:["b-bad","выраженный «банан» · ищите секцию с неперпендикулярным торцом по индикатору"];
 $("#stB",root).innerHTML=`<span class="badge ${b[0]}">${b[1]}</span>`;
-const visN=Math.min(Math.max(2,Math.round(N)),16),scaleY=drift>0?Math.min(62/Math.max(drift,1),18):0,stepX=540/visN,bw=Math.max(12,stepX-6);
+const visN=N,scaleY=drift>0?Math.min(62/Math.max(drift,1),18):0,stepX=540/visN,bw=stepX-Math.min(6,stepX*.22);
 let g=L(40,34,630,34,"ln","5 4")+T(630,26,"контрольная прямая","tD ts","end");
 let lastX=40,lastY=40;
 for(let i=0;i<visN;i++){
@@ -2966,7 +3100,7 @@ const x=44+i*stepX,y=40+dy;lastX=x+bw;lastY=y;
 g+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="54" rx="4" class="fS sL" transform="rotate(${ang.toFixed(1)} ${(x+bw/2).toFixed(1)} ${(y+27).toFixed(1)})"/>`;
 }
 const ax=Math.min(646,lastX+16);
-if(drift>0.01){g+=L(ax,34,ax,Math.max(46,lastY),"bd","3 3")+ARD(ax,Math.max(48,lastY+2),"fD")+T(ax+8,Math.max(46,(34+lastY)/2),"Δ "+fmt(drift,2)+" мм","tB ts");}
+if(drift>0){g+=L(ax,34,ax,Math.max(46,lastY),"bd","3 3")+ARD(ax,Math.max(48,lastY+2),"fD")+T(ax+8,Math.max(46,(34+lastY)/2),"Δ "+fmt(drift,2)+" мм","tB ts");}
 else{g+=T(ax+6,52,"ровно (0,00 мм)","tG ts");}
 $("#stChart",root).innerHTML=S(720,164,g);};
 $$("[data-stn]",root).forEach(b=>b.addEventListener("click",()=>{$("#stN",root).value=b.dataset.stn;calc();}));

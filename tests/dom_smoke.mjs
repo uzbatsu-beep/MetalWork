@@ -74,6 +74,12 @@ for (const pid of [2, 3, 4, 1]) {
   t("stackup preset 6 updates N=6", document.querySelector("#stN")?.value === "6");
   setv("#stE", "0");
   t("stackup zero error", (document.querySelector("#stDrift")?.textContent || "").includes("0,00"), document.querySelector("#stDrift")?.textContent);
+  const sketch=()=>document.querySelector('[data-ill="MW06"] .iArt').textContent;
+  t("MW06 · нулевое биение и выбор 6 секций",sketch().includes("N = 6 · b = 0"));
+  setv("#stN", "21");
+  t("MW06 · более 16 секций",sketch().includes("N = 21") && document.querySelectorAll('#stChart rect').length===21);
+  setv("#stN", "2.5");
+  t("MW06 · неполная секция недопустима",sketch().includes("Проверьте ввод") && !document.querySelector("#stChart svg"));
   setv("#stE", "40"); setv("#stN", "12");
   await new Promise(r => setTimeout(r, 350));
   t("WS persist debounce writes mr-ws-v1", (() => { try { return JSON.parse(window.localStorage.getItem("mr-ws-v1") || "{}").stE === 40; } catch { return false; } })());
@@ -435,6 +441,41 @@ for (const [part,figs] of [[2,[9]],[3,[11,12]]]) {
 }
 await clickPart(2);
 t("ILL-05.2 · возврат в модуль", document.querySelector("#main .iProcess").dataset.index === "2");
+
+{
+// ILL-06. Выбор сохраняется после печати и перехода в другую часть.
+  const cutsByPart={"1": [2], "2": [5, 6, 8], "3": [15], "4": [17]};
+  const cutPart=async id=>{
+    document.querySelector(`[data-part-btn="${id}"]`).click();
+    await new Promise(resolve=>setTimeout(resolve,150));
+  };
+  for(const [part,numbers] of Object.entries(cutsByPart)){
+    await cutPart(part);
+    for(const n of numbers){
+      const f=document.querySelector(`#main .iCut[data-fig="${n}"]`);
+      const buttons=[...f.querySelectorAll('[data-cut]')];
+      const count=Math.max(1,buttons.length);
+      for(const b of buttons){
+        b.focus();
+        b.click();
+        t('ILL-06 · выбор '+n+' · '+b.textContent,document.activeElement===b &&
+          b.getAttribute('aria-pressed')==='true' && f.querySelector('.iSummary strong').textContent===b.textContent);
+      }
+      window.dispatchEvent(new window.Event("beforeprint"));
+      t('ILL-06 · печать '+n,f.querySelectorAll('.iPrint .iPair').length===count);
+      window.dispatchEvent(new window.Event("afterprint"));
+      t('ILL-06 · возврат '+n,!f.querySelector('.iPrint svg') &&
+        (!buttons.length || buttons[count-1].getAttribute('aria-pressed')==='true'));
+    }
+  }
+  for(const [part,numbers] of Object.entries(cutsByPart)){
+    await cutPart(part);
+    for(const n of numbers){
+      const options=document.querySelectorAll(`#main .iCut[data-fig="${n}"] [data-cut]`);
+      if(options.length)t('ILL-06 · выбор после перехода '+n,options[options.length-1].getAttribute('aria-pressed')==='true');
+    }
+  }
+}
 
 console.log("jsdom errors:", errors.slice(0, 5));
 t("no jsdom errors", errors.length === 0, errors[0] || "");
