@@ -260,6 +260,21 @@ check(ill.cutFrame(1,1).includes('Обход') && ill.printCut(1).includes('MW08
   check(ill.cutFrame(10,0).includes('55°') && ill.cutFrame(10,1).includes('30,291–30,931') && ill.cutFrame(10,0).includes('30,50–30,75'),'MW10 · поле D₁ и сверление');
   check([0,1,2].every(i=>ill.cutFrame(13,i).includes('Учебная схема')),'MW13 · область применения на каждом виде');
 
+// ILL-08. Проверка всех состояний, включая невидимые на экране при печати.
+  for(const [n,names] of [[3, ["Алюминий", "Полный биметалл"]], [4, ["Межосевое расстояние"]], [14, ["Падение", "Без падения"]], [16, ["Стык", "Заглушка", "Стенка"]], [18, ["Два средства контроля"]]]){
+    const paper=ill.printCut(n),seen=new Set(ids(paper));
+    check(seen.size===ids(paper).length && (paper.match(/class="iPair"/g)||[]).length===names.length,`ILL-08 · ${n} · печать`);
+    names.forEach((name,i)=>{
+      const s=ill.cutFrame(n,i);
+      check(s.includes(name) && paper.includes(name) && (s.match(/role="img"/g)||[]).length>=2,`ILL-08 · ${n} · ${name}`);
+      check(ids(s).every(id=>!seen.has(id)) && [...s.matchAll(/url\(#([^)]+)\)/g)].every(m=>ids(s).includes(m[1])),`ILL-08 · ${n} · локальные заливки`);
+      check(!/NaN|Infinity|undefined/.test(s+paper) && paper.includes('Проверка'),`ILL-08 · ${n} · геометрия и пояснения`);
+    });
+  }
+  check(ill.cutFrame(3,0).includes('Вода ↔ Al–Si')&&ill.cutFrame(3,1).includes('Вода ↔ Сталь'),'MW03 · материал контакта');
+  check(ill.cutFrame(4).includes('350 мм')&&ill.cutFrame(4).includes('500 мм'),'MW04 · общая база');
+  check(ill.cutFrame(14,0).includes('ΔP &gt; 0')&&ill.cutFrame(14,1).includes('ΔP = 0'),'MW14 · отсчёты A–B');
+
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
